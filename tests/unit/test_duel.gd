@@ -689,7 +689,12 @@ func test_mirrored_rounds_give_mirrored_results() -> void:
 
 func test_drain_near_max_hp_is_side_independent() -> void:
 	var r: Array = _mirror("sap", "hit", 29, 30)
-	if r[0] != r[1]:
-		pending("attacks resolve side 0 first, so a drain heal capped at max HP depends on seat: %s vs %s" % r)
-		return
 	assert_eq(r[0], r[1])
+
+
+func test_mend_cannot_undo_a_knockout() -> void:
+	var d: Duel = _duel()
+	d.sides[0].hp = 2
+	_play(d, "heal", "hit")
+	assert_true(d.sides[0].is_down())
+	assert_eq(d.winner, 1)

@@ -16,6 +16,8 @@ var round: int = 0
 var winner: int = ONGOING
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+var _drained: PackedInt32Array = PackedInt32Array([0, 0])
+
 
 func setup(card_book: CardBook, names: PackedStringArray, health: PackedInt32Array, decks: Array[PackedStringArray], hand: int, rounds: int, seed_value: int) -> void:
 	book = card_book
@@ -66,6 +68,8 @@ func resolve(played: PackedStringArray) -> Array[Dictionary]:
 			if not a["cancelled"]:
 				_fire(a)
 			events.append(a)
+		if phase == CardDef.Kind.STRIKE:
+			_apply_drain()
 	return events
 
 
@@ -145,18 +149,25 @@ func _fire(a: Dictionary) -> void:
 			a["amount"] = dealt
 			a["blocked"] = blocked
 			if a["kind"] == CardDef.Kind.DRAIN:
-				me.hp = mini(me.max_hp, me.hp + dealt)
+				_drained[a["side"]] += dealt
 		CardDef.Kind.PIERCE:
 			var hit: int = p + me.charge if p > 0 else 0
 			foe.hp -= hit
 			a["amount"] = hit
 		CardDef.Kind.MEND:
-			var healed: int = clampi(me.max_hp - me.hp, 0, p)
+			var healed: int = 0 if me.is_down() else clampi(me.max_hp - me.hp, 0, p)
 			me.hp += healed
 			a["amount"] = healed
 	if card.recoil > 0 and card.is_attack():
 		me.hp -= card.recoil
 		a["recoil"] = card.recoil
+
+
+## Drain heals land after every attack of the round, so seat order cannot change them.
+func _apply_drain() -> void:
+	for i: int in 2:
+		sides[i].hp = mini(sides[i].max_hp, sides[i].hp + _drained[i])
+		_drained[i] = 0
 
 
 func _check_winner() -> void:
