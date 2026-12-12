@@ -577,10 +577,11 @@ func _end_duel() -> void:
 	_won = duel.winner == 0
 	_stars = ladder.stars_for(duel.sides[0].hp, duel.sides[0].max_hp) if _won else 0
 	_text = _result_text()
-	Ui.clear(_hand_row)
-	_hand.clear()
-	_update_play()
+	for w: CardWidget in _hand:
+		w.modulate.a = 0.25
 	_round_label.text = "Victory" if _won else ("Draw" if duel.winner == Duel.DRAW else "Defeat")
+	_play.disabled = true
+	_play.text = _round_label.text
 	_round_label.add_theme_color_override("font_color", Ui.GOOD if _won else Ui.BAD)
 	var lines: PackedStringArray = _text.split("\n")
 	_set_callout(lines[lines.size() - 1], Ui.TEXT)
