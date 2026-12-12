@@ -58,7 +58,7 @@ id = "leech"
 title = "Leech"
 kind = 6
 play_power = 2
-echo_power = 2
+echo_power = 1
 text = "Heals you for the damage it lands."
 
 [sub_resource type="Resource" id="Resource_pajjx"]
@@ -125,6 +125,24 @@ text = "Heal now, a little more later."
 
 [sub_resource type="Resource" id="Resource_4ihll"]
 script = ExtResource("1_o88wk")
+id = "siphon"
+title = "Siphon"
+kind = 6
+play_power = 3
+echo_power = 1
+text = "Drinks deep now, sips later."
+
+[sub_resource type="Resource" id="Resource_epcd4"]
+script = ExtResource("1_o88wk")
+id = "bastion"
+title = "Bastion"
+kind = 1
+play_power = 3
+echo_power = 3
+text = "Holds firm for rounds to come."
+
+[sub_resource type="Resource" id="Resource_tqu65"]
+script = ExtResource("1_o88wk")
 id = "hush"
 title = "Hush"
 kind = 0
@@ -132,7 +150,7 @@ play_power = 1
 echo_power = 1
 text = "Cancel the rival's newest echo."
 
-[sub_resource type="Resource" id="Resource_epcd4"]
+[sub_resource type="Resource" id="Resource_kflmk"]
 script = ExtResource("1_o88wk")
 id = "silence"
 title = "Silence"
@@ -142,4 +160,4 @@ text = "Cancel the rival's two newest echoes, once."
 
 [resource]
 script = ExtResource("2_wrcav")
-cards = Array[ExtResource("1_o88wk")]([SubResource("Resource_5v256"), SubResource("Resource_oobpe"), SubResource("Resource_nde2j"), SubResource("Resource_peewy"), SubResource("Resource_4njej"), SubResource("Resource_gxvco"), SubResource("Resource_e0r4m"), SubResource("Resource_pajjx"), SubResource("Resource_21vkt"), SubResource("Resource_1ivfq"), SubResource("Resource_qhvf5"), SubResource("Resource_t81jt"), SubResource("Resource_deqij"), SubResource("Resource_i0jt6"), SubResource("Resource_4ihll"), SubResource("Resource_epcd4")])
+cards = Array[ExtResource("1_o88wk")]([SubResource("Resource_5v256"), SubResource("Resource_oobpe"), SubResource("Resource_nde2j"), SubResource("Resource_peewy"), SubResource("Resource_4njej"), SubResource("Resource_gxvco"), SubResource("Resource_e0r4m"), SubResource("Resource_pajjx"), SubResource("Resource_21vkt"), SubResource("Resource_1ivfq"), SubResource("Resource_qhvf5"), SubResource("Resource_t81jt"), SubResource("Resource_deqij"), SubResource("Resource_i0jt6"), SubResource("Resource_4ihll"), SubResource("Resource_epcd4"), SubResource("Resource_tqu65"), SubResource("Resource_kflmk")])
