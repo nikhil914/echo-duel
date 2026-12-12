@@ -1,0 +1,177 @@
+class_name Duel
+extends RefCounted
+## Two sides pick a card each round at the same time. The round then fires, phase by
+## phase, every card on each side's echo track plus the card just played. The played
+## card then joins the front of the track and the oldest echo falls off.
+
+const ECHO_DEPTH: int = 3
+const ONGOING: int = -1
+const DRAW: int = 2
+
+var book: CardBook
+var sides: Array[Side] = []
+var hand_size: int = 4
+var max_rounds: int = 20
+var round: int = 0
+var winner: int = ONGOING
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func setup(card_book: CardBook, names: PackedStringArray, health: PackedInt32Array, decks: Array[PackedStringArray], hand: int, rounds: int, seed_value: int) -> void:
+	book = card_book
+	hand_size = hand
+	max_rounds = rounds
+	rng.seed = seed_value
+	sides.clear()
+	for i: int in 2:
+		var s: Side = Side.new()
+		s.setup(names[i], health[i], decks[i], rng)
+		s.draw_to(hand_size, rng)
+		sides.append(s)
+
+
+func is_over() -> bool:
+	return winner != ONGOING
+
+
+## Plays hand cards by index for both sides and returns the round's events in order.
+func play_round(index_a: int, index_b: int) -> Array[Dictionary]:
+	var played: PackedStringArray = PackedStringArray([sides[0].take_from_hand(index_a), sides[1].take_from_hand(index_b)])
+	var events: Array[Dictionary] = resolve(played)
+	for i: int in 2:
+		sides[i].push_echo(played[i], ECHO_DEPTH)
+		sides[i].guard = 0
+		sides[i].charge = 0
+	round += 1
+	_check_winner()
+	if not is_over():
+		for s: Side in sides:
+			s.draw_to(hand_size, rng)
+	return events
+
+
+## Fires the echo tracks and the two played cards. Does not touch hands or tracks.
+func resolve(played: PackedStringArray) -> Array[Dictionary]:
+	var actions: Array[Dictionary] = []
+	for i: int in 2:
+		for id: String in sides[i].echoes:
+			actions.append(_action(i, id, true))
+		actions.append(_action(i, played[i], false))
+	_apply_hush(actions)
+	var events: Array[Dictionary] = []
+	for phase: int in [CardDef.Kind.HUSH, CardDef.Kind.GUARD, CardDef.Kind.BREAK, CardDef.Kind.CHARGE, CardDef.Kind.STRIKE, CardDef.Kind.MEND]:
+		for a: Dictionary in actions:
+			if _phase_of(a["kind"]) != phase:
+				continue
+			if not a["cancelled"]:
+				_fire(a)
+			events.append(a)
+	return events
+
+
+func copy() -> Duel:
+	var d: Duel = Duel.new()
+	d.book = book
+	d.hand_size = hand_size
+	d.max_rounds = max_rounds
+	d.round = round
+	d.winner = winner
+	d.rng.seed = rng.seed
+	d.rng.state = rng.state
+	for s: Side in sides:
+		d.sides.append(s.copy())
+	return d
+
+
+func _action(side: int, id: String, echo: bool) -> Dictionary:
+	var card: CardDef = book.get_card(id)
+	return {
+		"side": side,
+		"card": id,
+		"echo": echo,
+		"kind": card.kind,
+		"power": card.power(echo),
+		"amount": 0,
+		"blocked": 0,
+		"recoil": 0,
+		"cancelled": false,
+	}
+
+
+## Each hush cancels that many of the rival's newest echoes that are not hushes.
+func _apply_hush(actions: Array[Dictionary]) -> void:
+	for a: Dictionary in actions:
+		if a["kind"] != CardDef.Kind.HUSH:
+			continue
+		var left: int = int(a["power"])
+		for b: Dictionary in actions:
+			if left <= 0:
+				break
+			if b["side"] == a["side"] or not b["echo"] or b["cancelled"] or b["kind"] == CardDef.Kind.HUSH:
+				continue
+			b["cancelled"] = true
+			left -= 1
+		a["amount"] = int(a["power"]) - left
+
+
+func _phase_of(kind: int) -> int:
+	if kind == CardDef.Kind.PIERCE or kind == CardDef.Kind.DRAIN:
+		return CardDef.Kind.STRIKE
+	return kind
+
+
+func _fire(a: Dictionary) -> void:
+	var me: Side = sides[a["side"]]
+	var foe: Side = sides[1 - int(a["side"])]
+	var p: int = int(a["power"])
+	var card: CardDef = book.get_card(a["card"])
+	match int(a["kind"]):
+		CardDef.Kind.GUARD:
+			me.guard += p
+			a["amount"] = p
+		CardDef.Kind.BREAK:
+			var removed: int = mini(p, foe.guard)
+			foe.guard -= removed
+			a["amount"] = removed
+		CardDef.Kind.CHARGE:
+			me.charge += p
+			a["amount"] = p
+		CardDef.Kind.STRIKE, CardDef.Kind.DRAIN:
+			var dmg: int = p + me.charge if p > 0 else 0
+			var blocked: int = mini(dmg, foe.guard)
+			foe.guard -= blocked
+			var dealt: int = dmg - blocked
+			foe.hp -= dealt
+			a["amount"] = dealt
+			a["blocked"] = blocked
+			if a["kind"] == CardDef.Kind.DRAIN:
+				me.hp = mini(me.max_hp, me.hp + dealt)
+		CardDef.Kind.PIERCE:
+			var hit: int = p + me.charge if p > 0 else 0
+			foe.hp -= hit
+			a["amount"] = hit
+		CardDef.Kind.MEND:
+			var healed: int = clampi(me.max_hp - me.hp, 0, p)
+			me.hp += healed
+			a["amount"] = healed
+	if card.recoil > 0 and card.is_attack():
+		me.hp -= card.recoil
+		a["recoil"] = card.recoil
+
+
+func _check_winner() -> void:
+	var down_a: bool = sides[0].is_down()
+	var down_b: bool = sides[1].is_down()
+	if down_a and down_b:
+		winner = DRAW
+	elif down_a:
+		winner = 1
+	elif down_b:
+		winner = 0
+	elif round >= max_rounds:
+		var share_a: float = float(sides[0].hp) / float(sides[0].max_hp)
+		var share_b: float = float(sides[1].hp) / float(sides[1].max_hp)
+		if is_equal_approx(share_a, share_b):
+			winner = DRAW
+		else:
+			winner = 0 if share_a > share_b else 1

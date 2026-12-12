@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="CardBook" format=3]
+
+[ext_resource type="Script" path="res://rules/card_def.gd" id="1_o88wk"]
+[ext_resource type="Script" path="res://rules/card_book.gd" id="2_wrcav"]
+
+[sub_resource type="Resource" id="Resource_5v256"]
+script = ExtResource("1_o88wk")
+id = "jab"
+title = "Jab"
+play_power = 3
+echo_power = 2
+text = "Quick hit that keeps stinging."
+
+[sub_resource type="Resource" id="Resource_oobpe"]
+script = ExtResource("1_o88wk")
+id = "slash"
+title = "Slash"
+play_power = 5
+echo_power = 1
+text = "Big now, faint later."
+
+[sub_resource type="Resource" id="Resource_nde2j"]
+script = ExtResource("1_o88wk")
+id = "slow_fuse"
+title = "Slow Fuse"
+play_power = 1
+echo_power = 3
+text = "Weak now. Burns hotter as it echoes."
+
+[sub_resource type="Resource" id="Resource_peewy"]
+script = ExtResource("1_o88wk")
+id = "storm"
+title = "Gathering Storm"
+echo_power = 4
+text = "Nothing now. Thunders for three rounds."
+
+[sub_resource type="Resource" id="Resource_4njej"]
+script = ExtResource("1_o88wk")
+id = "wildfire"
+title = "Wildfire"
+play_power = 7
+echo_power = 3
+recoil = 1
+text = "Huge hit. Burns you a little each time."
+
+[sub_resource type="Resource" id="Resource_gxvco"]
+script = ExtResource("1_o88wk")
+id = "needle"
+title = "Needle"
+kind = 5
+play_power = 2
+echo_power = 2
+text = "Slips past guard."
+
+[sub_resource type="Resource" id="Resource_e0r4m"]
+script = ExtResource("1_o88wk")
+id = "leech"
+title = "Leech"
+kind = 6
+play_power = 2
+echo_power = 2
+text = "Heals you for the damage it lands."
+
+[sub_resource type="Resource" id="Resource_pajjx"]
+script = ExtResource("1_o88wk")
+id = "brace"
+title = "Brace"
+kind = 1
+play_power = 5
+echo_power = 2
+text = "Block damage this round."
+
+[sub_resource type="Resource" id="Resource_21vkt"]
+script = ExtResource("1_o88wk")
+id = "mirror"
+title = "Mirror Ward"
+kind = 1
+play_power = 2
+echo_power = 3
+text = "Light now, sturdy in echo."
+
+[sub_resource type="Resource" id="Resource_1ivfq"]
+script = ExtResource("1_o88wk")
+id = "bulwark"
+title = "Bulwark"
+kind = 1
+play_power = 9
+text = "A wall for one round only."
+
+[sub_resource type="Resource" id="Resource_qhvf5"]
+script = ExtResource("1_o88wk")
+id = "shatter"
+title = "Shatter"
+kind = 2
+play_power = 4
+echo_power = 2
+text = "Strip the rival's guard before attacks land."
+
+[sub_resource type="Resource" id="Resource_t81jt"]
+script = ExtResource("1_o88wk")
+id = "focus"
+title = "Focus"
+kind = 3
+play_power = 2
+echo_power = 1
+text = "Every attack this round hits harder."
+
+[sub_resource type="Resource" id="Resource_deqij"]
+script = ExtResource("1_o88wk")
+id = "surge"
+title = "Surge"
+kind = 3
+play_power = 1
+echo_power = 2
+text = "Charge that grows in echo."
+
+[sub_resource type="Resource" id="Resource_i0jt6"]
+script = ExtResource("1_o88wk")
+id = "patch"
+title = "Patch"
+kind = 7
+play_power = 4
+echo_power = 1
+text = "Heal now, a little more later."
+
+[sub_resource type="Resource" id="Resource_4ihll"]
+script = ExtResource("1_o88wk")
+id = "hush"
+title = "Hush"
+kind = 0
+play_power = 1
+echo_power = 1
+text = "Cancel the rival's newest echo."
+
+[sub_resource type="Resource" id="Resource_epcd4"]
+script = ExtResource("1_o88wk")
+id = "silence"
+title = "Silence"
+kind = 0
+play_power = 2
+text = "Cancel the rival's two newest echoes, once."
+
+[resource]
+script = ExtResource("2_wrcav")
+cards = Array[ExtResource("1_o88wk")]([SubResource("Resource_5v256"), SubResource("Resource_oobpe"), SubResource("Resource_nde2j"), SubResource("Resource_peewy"), SubResource("Resource_4njej"), SubResource("Resource_gxvco"), SubResource("Resource_e0r4m"), SubResource("Resource_pajjx"), SubResource("Resource_21vkt"), SubResource("Resource_1ivfq"), SubResource("Resource_qhvf5"), SubResource("Resource_t81jt"), SubResource("Resource_deqij"), SubResource("Resource_i0jt6"), SubResource("Resource_4ihll"), SubResource("Resource_epcd4")])

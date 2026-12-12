@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="LadderDef" format=3]
+
+[ext_resource type="Resource" path="res://data/cards.tres" id="1_u6um5"]
+[ext_resource type="Script" path="res://rules/duelist_def.gd" id="2_4cfis"]
+[ext_resource type="Script" path="res://rules/ladder_def.gd" id="3_sw8x3"]
+
+[sub_resource type="Resource" id="Resource_al0wq"]
+script = ExtResource("2_4cfis")
+id = "pip"
+title = "Pip"
+epithet = "the Apprentice"
+hp = 22
+deck = PackedStringArray("jab", "jab", "jab", "slash", "slash", "brace", "brace", "patch")
+skill = 0.15
+color = Color(0.49803922, 0.78431374, 0.972549, 1)
+reward = "shatter"
+
+[sub_resource type="Resource" id="Resource_3xpty"]
+script = ExtResource("2_4cfis")
+id = "marrow"
+title = "Marrow"
+epithet = "Hedge Knight"
+hp = 26
+deck = PackedStringArray("brace", "brace", "bulwark", "jab", "jab", "slash", "patch", "patch")
+style = 1
+skill = 0.3
+color = Color(0.6117647, 0.8117647, 0.47843137, 1)
+reward = "hush"
+
+[sub_resource type="Resource" id="Resource_y0ivi"]
+script = ExtResource("2_4cfis")
+id = "vesper"
+title = "Vesper"
+epithet = "of the Twin Blades"
+hp = 26
+deck = PackedStringArray("jab", "jab", "jab", "slash", "focus", "focus", "wildfire", "brace")
+skill = 0.45
+color = Color(0.9490196, 0.5411765, 0.627451, 1)
+reward = "leech"
+
+[sub_resource type="Resource" id="Resource_yfw0g"]
+script = ExtResource("2_4cfis")
+id = "oro"
+title = "Oro"
+epithet = "the Patient"
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "mirror", "jab", "patch", "brace")
+style = 2
+skill = 0.55
+color = Color(0.9607843, 0.7607843, 0.41960785, 1)
+reward = "storm"
+
+[sub_resource type="Resource" id="Resource_6hp38"]
+script = ExtResource("2_4cfis")
+id = "sable"
+title = "Sable"
+epithet = "the Quiet Hand"
+deck = PackedStringArray("hush", "hush", "silence", "needle", "needle", "slow_fuse", "brace", "jab")
+style = 2
+skill = 0.65
+color = Color(0.7019608, 0.6156863, 0.85882354, 1)
+reward = "surge"
+
+[sub_resource type="Resource" id="Resource_yfuj0"]
+script = ExtResource("2_4cfis")
+id = "grist"
+title = "Grist"
+epithet = "Iron Wall"
+hp = 36
+deck = PackedStringArray("bulwark", "brace", "brace", "mirror", "shatter", "leech", "leech", "jab")
+style = 1
+skill = 0.75
+color = Color(0.6313726, 0.65882355, 0.72156864, 1)
+reward = "bulwark"
+
+[sub_resource type="Resource" id="Resource_wtpyf"]
+script = ExtResource("2_4cfis")
+id = "ember"
+title = "Ember"
+epithet = "Queen of Cinders"
+hp = 32
+deck = PackedStringArray("wildfire", "wildfire", "focus", "surge", "slash", "slash", "jab", "brace")
+skill = 0.85
+color = Color(1, 0.5411765, 0.3137255, 1)
+reward = "wildfire"
+
+[sub_resource type="Resource" id="Resource_qy8xy"]
+script = ExtResource("2_4cfis")
+id = "last_echo"
+title = "The Last Echo"
+epithet = "Keeper of Rounds"
+hp = 40
+deck = PackedStringArray("storm", "slow_fuse", "surge", "hush", "silence", "shatter", "mirror", "leech", "needle", "wildfire")
+style = 2
+skill = 0.95
+color = Color(0.8784314, 0.8784314, 1, 1)
+
+[resource]
+script = ExtResource("3_sw8x3")
+book = ExtResource("1_u6um5")
+player_deck = PackedStringArray("jab", "jab", "slash", "slow_fuse", "slow_fuse", "brace", "brace", "focus", "patch", "needle")
+rivals = Array[ExtResource("2_4cfis")]([SubResource("Resource_al0wq"), SubResource("Resource_3xpty"), SubResource("Resource_y0ivi"), SubResource("Resource_yfw0g"), SubResource("Resource_6hp38"), SubResource("Resource_yfuj0"), SubResource("Resource_wtpyf"), SubResource("Resource_qy8xy")])
