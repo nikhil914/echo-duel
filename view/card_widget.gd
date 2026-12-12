@@ -1,0 +1,226 @@
+class_name CardWidget
+extends Container
+## One card. In the hand it can be raised by tapping; in the clash area it shows the
+## card back, an empty outline or the face.
+
+signal tapped
+
+enum Mode { EMPTY, BACK, FACE }
+
+const LIFT: float = 44.0
+const ECHO_TINT: Color = Color("#b9a8ff")
+
+var card: CardDef
+var mode: Mode = Mode.EMPTY
+var compact: bool = false
+## Hand cards reserve room above them so they can rise when selected.
+var liftable: bool = false
+var selected: bool = false:
+	set(v):
+		selected = v
+		_restyle()
+		if is_inside_tree():
+			var t: Tween = create_tween()
+			t.tween_property(self, "lift", LIFT if v else 0.0, 0.12).set_ease(Tween.EASE_OUT)
+		else:
+			lift = LIFT if v else 0.0
+var lift: float = 0.0:
+	set(v):
+		lift = v
+		queue_sort()
+var glow: float = 0.0:
+	set(v):
+		glow = v
+		if _overlay != null:
+			_overlay.queue_redraw()
+
+var _face: PanelContainer
+var _style: StyleBoxFlat
+var _overlay: Control
+var _down: bool = false
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face = PanelContainer.new()
+	_style = Ui.box(Ui.PANEL_HI, 26)
+	_style.content_margin_left = 12
+	_style.content_margin_right = 12
+	_style.content_margin_top = 12
+	_style.content_margin_bottom = 12
+	_face.add_theme_stylebox_override("panel", _style)
+	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face.visible = false
+	add_child(_face)
+	_overlay = Control.new()
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.draw.connect(_draw_overlay)
+	add_child(_overlay)
+
+
+func make_hand_card(def: CardDef) -> void:
+	liftable = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	show_face(def)
+
+
+func show_face(def: CardDef) -> void:
+	card = def
+	mode = Mode.FACE
+	_build_face()
+	_restyle()
+
+
+func show_back() -> void:
+	mode = Mode.BACK
+	_face.visible = false
+	_overlay.queue_redraw()
+
+
+func show_empty() -> void:
+	card = null
+	mode = Mode.EMPTY
+	_face.visible = false
+	_overlay.queue_redraw()
+
+
+func pop(amount: float = 0.12) -> void:
+	pivot_offset = size * 0.5
+	scale = Vector2.ONE * (1.0 + amount)
+	create_tween().tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func flash() -> void:
+	glow = 1.0
+	create_tween().tween_property(self, "glow", 0.0, 0.35)
+	pop(0.08)
+
+
+## Turns a face-down card over to show def.
+func flip_to(def: CardDef, seconds: float = 0.3) -> void:
+	pivot_offset = size * 0.5
+	var t: Tween = create_tween()
+	t.tween_property(self, "scale:x", 0.0, seconds * 0.5).set_ease(Tween.EASE_IN)
+	t.tween_callback(show_face.bind(def))
+	t.tween_property(self, "scale:x", 1.0, seconds * 0.5).set_ease(Tween.EASE_OUT)
+
+
+func _build_face() -> void:
+	Ui.clear(_face)
+	_face.visible = true
+	var col: Color = KindStyle.color(card.kind)
+	var box: VBoxContainer = Ui.vbox(4)
+	var title: Label = Ui.label(card.title, 30 if compact else 32, Ui.TEXT)
+	title.custom_minimum_size = Vector2(0, 76 if not compact else 0)
+	box.add_child(title)
+	var art: CardArt = CardArt.new()
+	art.kind = card.kind
+	art.custom_minimum_size = Vector2(84, 84) if compact else Vector2(104, 104)
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(art)
+	var kind: Label = Ui.label(CardDef.kind_name(card.kind).to_upper(), 22, col)
+	box.add_child(kind)
+	var powers: HBoxContainer = Ui.hbox(18)
+	powers.alignment = BoxContainer.ALIGNMENT_CENTER
+	powers.add_child(_power(card.play_power, "now", Ui.TEXT))
+	powers.add_child(_power(card.echo_power, "echo", ECHO_TINT))
+	box.add_child(powers)
+	if card.recoil > 0:
+		box.add_child(Ui.label("Recoil %d" % card.recoil, 24, Ui.BAD))
+	if not compact:
+		var text: Label = Ui.label(card.text, 23, Ui.MUTED)
+		text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		box.add_child(text)
+	_face.add_child(box)
+	_ignore_mouse(box)
+
+
+func _power(value: int, caption: String, col: Color) -> VBoxContainer:
+	var v: VBoxContainer = Ui.vbox(-10)
+	v.add_child(KindStyle.tag(str(value), 50, col))
+	v.add_child(KindStyle.tag(caption, 22, Color(col, 0.7)))
+	return v
+
+
+func _ignore_mouse(node: Node) -> void:
+	for c: Node in node.get_children():
+		if c is Control:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_mouse(c)
+
+
+func _restyle() -> void:
+	if card == null:
+		return
+	var col: Color = KindStyle.color(card.kind)
+	_style.bg_color = KindStyle.face(card.kind).lightened(0.08 if selected else 0.0)
+	_style.border_color = Ui.TEXT if selected else col
+	_style.set_border_width_all(7 if selected else 4)
+	_style.shadow_color = Color(col, 0.45) if selected else Color(0, 0, 0, 0)
+	_style.shadow_size = 18 if selected else 0
+
+
+func _face_rect() -> Rect2:
+	if not liftable:
+		return Rect2(Vector2.ZERO, size)
+	return Rect2(Vector2(0, LIFT - lift), Vector2(size.x, size.y - LIFT))
+
+
+func _get_minimum_size() -> Vector2:
+	var m: Vector2 = _face.get_combined_minimum_size()
+	if liftable:
+		m.y += LIFT
+	return m
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SORT_CHILDREN:
+		var r: Rect2 = _face_rect()
+		fit_child_in_rect(_face, r)
+		fit_child_in_rect(_overlay, r)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if mb.pressed:
+		_down = true
+	elif _down:
+		_down = false
+		if Rect2(Vector2.ZERO, size).has_point(mb.position):
+			tapped.emit()
+	accept_event()
+
+
+func _draw_overlay() -> void:
+	var r: Rect2 = Rect2(Vector2.ZERO, _overlay.size)
+	match mode:
+		Mode.EMPTY:
+			var sb: StyleBoxFlat = Ui.box(Color(1, 1, 1, 0.03), 26)
+			sb.border_color = Color(Ui.MUTED, 0.35)
+			sb.set_border_width_all(4)
+			_overlay.draw_style_box(sb, r)
+			var font: Font = _overlay.get_theme_default_font()
+			_overlay.draw_string(font, Vector2(0, r.size.y * 0.5 + 24), "?", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 72, Color(Ui.MUTED, 0.4))
+		Mode.BACK:
+			_draw_back(r)
+	if glow > 0.0:
+		var sb: StyleBoxFlat = Ui.box(Color(1, 1, 1, glow * 0.3), 26)
+		sb.border_color = Color(1, 1, 1, glow)
+		sb.set_border_width_all(8)
+		_overlay.draw_style_box(sb, r)
+
+
+func _draw_back(r: Rect2) -> void:
+	var accent: Color = Color("#7a5af0")
+	var sb: StyleBoxFlat = Ui.box(accent.darkened(0.55), 26)
+	sb.border_color = accent
+	sb.set_border_width_all(5)
+	_overlay.draw_style_box(sb, r)
+	var c: Vector2 = r.get_center()
+	var base: float = minf(r.size.x, r.size.y) * 0.13
+	for i: int in 3:
+		_overlay.draw_arc(c, base * (1.0 + i * 0.85), 0.0, TAU, 40, Color(accent.lightened(0.3), 0.85 - i * 0.25), 5.0, true)
+	_overlay.draw_circle(c, base * 0.45, accent.lightened(0.5), true, -1.0, true)
