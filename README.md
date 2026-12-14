@@ -15,6 +15,17 @@ still be echoing two rounds from now is the whole game.
 - `data/` card and ladder resources, written by `tools/make_data.gd`
 - `tests/unit/` GUT tests
 
+## Screenshots
+
+```sh
+xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 --resolution 540x960 \
+  -s tools/screenshots.gd -- docs/screenshots/after
+```
+
+Renders the title, rivals, rival intro, duel, pause, help, results, settings and
+how-to screens. It uses its own save file, so your progress is not touched. The
+1.1.0 UI notes are in `docs/ui-redesign.md`.
+
 ## Tests
 
 ```sh
