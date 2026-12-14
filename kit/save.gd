@@ -1,11 +1,21 @@
 extends Node
-## Versioned JSON save in user://save.json. Keys are free-form per game.
+## Versioned JSON save in user://save.json. Keys are free-form per game; DEFAULTS
+## lists the ones every build knows about.
 
 signal changed
 
 const PATH: String = "user://save.json"
-const VERSION: int = 1
+const VERSION: int = 2
+const DEFAULTS: Dictionary = {
+	"stars": {},
+	"sound": true,
+	"haptics": true,
+	"reduce_motion": false,
+	"fast_replay": false,
+	"tutorial_done": false,
+}
 
+var path: String = PATH
 var data: Dictionary = {}
 
 
@@ -14,21 +24,37 @@ func _ready() -> void:
 
 
 func load_data() -> void:
-	data = {"version": VERSION, "stars": {}, "sound": true, "haptics": true}
-	if not FileAccess.file_exists(PATH):
+	data = DEFAULTS.duplicate(true)
+	data["version"] = VERSION
+	if not FileAccess.file_exists(path):
 		return
-	var text: String = FileAccess.get_file_as_string(PATH)
-	var parsed: Variant = JSON.parse_string(text)
-	if parsed is Dictionary:
-		var d: Dictionary = parsed
-		data.merge(d, true)
+	var json: JSON = JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return
+	if json.data is Dictionary:
+		data.merge(migrate(json.data), true)
 	data["version"] = VERSION
 
 
+## Brings an older save up to VERSION. Version 1 had no tutorial flag; anyone who
+## already has a star has played a duel, so they skip the first-duel tips.
+static func migrate(old: Dictionary) -> Dictionary:
+	var d: Dictionary = old.duplicate(true)
+	var from: int = int(d.get("version", 1))
+	if from < 2:
+		var stars_map: Variant = d.get("stars", {})
+		if stars_map is Dictionary and not (stars_map as Dictionary).is_empty():
+			d["tutorial_done"] = true
+	if not d.get("stars", {}) is Dictionary:
+		d["stars"] = {}
+	d["version"] = VERSION
+	return d
+
+
 func flush() -> void:
-	var f: FileAccess = FileAccess.open(PATH, FileAccess.WRITE)
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
-		push_warning("Save: cannot write %s" % PATH)
+		push_warning("Save: cannot write %s" % path)
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
@@ -36,7 +62,7 @@ func flush() -> void:
 
 
 func get_value(key: String, fallback: Variant = null) -> Variant:
-	return data.get(key, fallback)
+	return data.get(key, DEFAULTS.get(key, fallback) if fallback == null else fallback)
 
 
 func set_value(key: String, value: Variant) -> void:
@@ -69,9 +95,25 @@ func is_unlocked(level: int) -> bool:
 	return level == 0 or stars(level - 1) > 0
 
 
+## First level not yet beaten, or -1 when every level has at least one star.
+func next_level(count: int) -> int:
+	for i: int in count:
+		if stars(i) == 0:
+			return i
+	return -1
+
+
 func sound_on() -> bool:
 	return bool(data.get("sound", true))
 
 
 func haptics_on() -> bool:
 	return bool(data.get("haptics", true))
+
+
+func reduce_motion() -> bool:
+	return bool(data.get("reduce_motion", false))
+
+
+func fast_replay() -> bool:
+	return bool(data.get("fast_replay", false))

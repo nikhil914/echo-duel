@@ -12,6 +12,19 @@ const TONES: Dictionary = {
 	"win": [440.0, 1320.0, 0.45],
 	"lose": [330.0, 110.0, 0.5],
 	"coin": [990.0, 1480.0, 0.08],
+	"guard": [1240.0, 1180.0, 0.07],
+	"break": [460.0, 300.0, 0.1],
+	"charge": [600.0, 1000.0, 0.09],
+	"hush": [640.0, 320.0, 0.16],
+	"heal": [520.0, 780.0, 0.16],
+	"echo": [880.0, 860.0, 0.06],
+	"star": [1100.0, 1650.0, 0.14],
+}
+## Vibration patterns in ms, alternating buzz and pause.
+const PATTERNS: Dictionary = {
+	"invalid": [15, 70, 15],
+	"win": [30, 80, 30, 80, 60],
+	"lose": [80],
 }
 const HAPTIC_MS: int = 25
 
@@ -43,6 +56,22 @@ func play(name: String) -> void:
 func buzz(ms: int = HAPTIC_MS) -> void:
 	if Save.haptics_on():
 		Input.vibrate_handheld(ms)
+
+
+## Plays a named vibration pattern from PATTERNS.
+func pattern(name: String) -> void:
+	if not Save.haptics_on() or not PATTERNS.has(name):
+		return
+	var steps: Array = PATTERNS[name]
+	var delay: float = 0.0
+	for i: int in steps.size():
+		var ms: int = int(steps[i])
+		if i % 2 == 0:
+			if delay == 0.0:
+				Input.vibrate_handheld(ms)
+			else:
+				get_tree().create_timer(delay).timeout.connect(Input.vibrate_handheld.bind(ms))
+		delay += ms / 1000.0
 
 
 func _make_tone(from_hz: float, to_hz: float, seconds: float) -> AudioStreamWAV:
