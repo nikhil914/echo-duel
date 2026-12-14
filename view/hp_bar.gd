@@ -4,6 +4,8 @@ extends Control
 
 const HEIGHT: float = 52.0
 
+## Read by screen readers before the numbers, e.g. "Your".
+var who: String = ""
 var max_value: int = 1
 var value: int = 0
 
@@ -25,12 +27,18 @@ func setup(hp: int, hp_max: int) -> void:
 	value = hp
 	_shown = hp
 	_trail = hp
+	_update_a11y()
 	queue_redraw()
+
+
+func _update_a11y() -> void:
+	accessibility_name = Strings.A11Y_HP % [who, maxi(0, value), max_value]
 
 
 func set_value(hp: int, animate: bool = true) -> void:
 	var before: float = _shown
 	value = hp
+	_update_a11y()
 	if _tween != null:
 		_tween.kill()
 	if not animate:
@@ -65,8 +73,8 @@ func _draw() -> void:
 	if share > 0.0:
 		_fill.bg_color = Ui.BAD.lerp(Ui.GOLD, clampf(share * 2.0, 0.0, 1.0)).lerp(Ui.GOOD, clampf(share * 2.0 - 1.0, 0.0, 1.0))
 		draw_style_box(_fill, Rect2(Vector2.ZERO, Vector2(maxf(size.y, size.x * share), size.y)))
-	var font: Font = get_theme_default_font()
-	var fs: int = 34
+	var font: Font = Ui.font(600)
+	var fs: int = 36
 	var text: String = "%d / %d" % [maxi(0, value), max_value]
 	var y: float = (size.y + font.get_ascent(fs) - font.get_descent(fs)) * 0.5
 	draw_string_outline(font, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, 8, Color(0, 0, 0, 0.6))
