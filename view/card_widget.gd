@@ -8,7 +8,7 @@ signal tapped
 enum Mode { EMPTY, BACK, FACE }
 
 const LIFT: float = 44.0
-const ECHO_TINT: Color = Color("#b9a8ff")
+const ECHO_TINT: Color = Ui.ECHO
 
 var card: CardDef
 var mode: Mode = Mode.EMPTY
@@ -61,6 +61,7 @@ func _init() -> void:
 func make_hand_card(def: CardDef) -> void:
 	liftable = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
 	show_face(def)
 
 
@@ -73,6 +74,7 @@ func show_face(def: CardDef) -> void:
 
 func show_back() -> void:
 	mode = Mode.BACK
+	_update_a11y()
 	_face.visible = false
 	_overlay.queue_redraw()
 
@@ -80,11 +82,14 @@ func show_back() -> void:
 func show_empty() -> void:
 	card = null
 	mode = Mode.EMPTY
+	_update_a11y()
 	_face.visible = false
 	_overlay.queue_redraw()
 
 
 func pop(amount: float = 0.12) -> void:
+	if Ui.reduce_motion():
+		amount *= 0.5
 	pivot_offset = size * 0.5
 	scale = Vector2.ONE * (1.0 + amount)
 	create_tween().tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -109,37 +114,45 @@ func _build_face() -> void:
 	Ui.clear(_face)
 	_face.visible = true
 	var col: Color = KindStyle.color(card.kind)
-	var box: VBoxContainer = Ui.vbox(4)
-	var title: Label = Ui.label(card.title, 30 if compact else 32, Ui.TEXT)
-	title.custom_minimum_size = Vector2(0, 76 if not compact else 0)
+	var box: VBoxContainer = Ui.vbox(2)
+	var title: Label = Ui.tag(card.title, Ui.FONT_SMALL if not compact else 32, Ui.TEXT)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not compact:
+		title.custom_minimum_size = Vector2(0, 86)
 	box.add_child(title)
 	var art: CardArt = CardArt.new()
 	art.kind = card.kind
-	art.custom_minimum_size = Vector2(84, 84) if compact else Vector2(104, 104)
+	art.custom_minimum_size = Vector2(88, 88) if compact else Vector2(112, 112)
 	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(art)
-	var kind: Label = Ui.label(CardDef.kind_name(card.kind).to_upper(), 22, col)
-	box.add_child(kind)
-	var powers: HBoxContainer = Ui.hbox(18)
+	box.add_child(Ui.gap(6))
+	box.add_child(Ui.tag(CardDef.kind_name(card.kind), 28, col.lightened(0.2), 600))
+	var powers: HBoxContainer = Ui.hbox(22)
 	powers.alignment = BoxContainer.ALIGNMENT_CENTER
-	powers.add_child(_power(card.play_power, "now", Ui.TEXT))
-	powers.add_child(_power(card.echo_power, "echo", ECHO_TINT))
+	powers.add_child(_power(card.play_power, Strings.NOW, Ui.TEXT))
+	powers.add_child(_power(card.echo_power, Strings.ECHO, ECHO_TINT))
 	box.add_child(powers)
 	if card.recoil > 0:
-		box.add_child(Ui.label("Recoil %d" % card.recoil, 24, Ui.BAD))
-	if not compact:
-		var text: Label = Ui.label(card.text, 23, Ui.MUTED)
-		text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-		box.add_child(text)
+		box.add_child(Ui.tag(Strings.RECOIL % card.recoil, 28, Ui.BAD))
 	_face.add_child(box)
 	_ignore_mouse(box)
+	_update_a11y()
+
+
+func _update_a11y() -> void:
+	match mode:
+		Mode.FACE:
+			accessibility_name = Strings.A11Y_CARD % [card.title, CardDef.kind_name(card.kind), card.play_power, card.echo_power, card.text]
+		Mode.BACK:
+			accessibility_name = Strings.A11Y_HIDDEN
+		_:
+			accessibility_name = Strings.A11Y_NO_CARD
 
 
 func _power(value: int, caption: String, col: Color) -> VBoxContainer:
-	var v: VBoxContainer = Ui.vbox(-10)
-	v.add_child(KindStyle.tag(str(value), 50, col))
-	v.add_child(KindStyle.tag(caption, 22, Color(col, 0.7)))
+	var v: VBoxContainer = Ui.vbox(-12)
+	v.add_child(Ui.tag(str(value), 62 if not compact else 54, col, 650))
+	v.add_child(Ui.tag(caption, 28, Color(col, 0.8), 500))
 	return v
 
 
@@ -175,6 +188,8 @@ func _get_minimum_size() -> Vector2:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_FOCUS_ENTER or what == NOTIFICATION_FOCUS_EXIT:
+		_overlay.queue_redraw()
 	if what == NOTIFICATION_SORT_CHILDREN:
 		var r: Rect2 = _face_rect()
 		fit_child_in_rect(_face, r)
@@ -182,6 +197,10 @@ func _notification(what: int) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_accept"):
+		tapped.emit()
+		accept_event()
+		return
 	var mb: InputEventMouseButton = event as InputEventMouseButton
 	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -206,6 +225,16 @@ func _draw_overlay() -> void:
 			_overlay.draw_string(font, Vector2(0, r.size.y * 0.5 + 24), "?", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 72, Color(Ui.MUTED, 0.4))
 		Mode.BACK:
 			_draw_back(r)
+	if has_focus() and liftable:
+		var ring: StyleBoxFlat = Ui.box(Color(0, 0, 0, 0), 30)
+		ring.draw_center = false
+		ring.border_color = Ui.TEXT
+		ring.set_border_width_all(4)
+		ring.expand_margin_left = 6
+		ring.expand_margin_right = 6
+		ring.expand_margin_top = 6
+		ring.expand_margin_bottom = 6
+		_overlay.draw_style_box(ring, r)
 	if glow > 0.0:
 		var sb: StyleBoxFlat = Ui.box(Color(1, 1, 1, glow * 0.3), 26)
 		sb.border_color = Color(1, 1, 1, glow)
@@ -214,7 +243,7 @@ func _draw_overlay() -> void:
 
 
 func _draw_back(r: Rect2) -> void:
-	var accent: Color = Color("#7a5af0")
+	var accent: Color = Ui.ACCENT
 	var sb: StyleBoxFlat = Ui.box(accent.darkened(0.55), 26)
 	sb.border_color = accent
 	sb.set_border_width_all(5)

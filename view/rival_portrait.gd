@@ -1,7 +1,11 @@
 class_name RivalPortrait
 extends Control
 ## Rival bust drawn from simple shapes, tinted with the rival's colour. Each ladder
-## slot gets its own headgear or mask so rivals read apart at a glance.
+## slot gets its own headgear or mask so rivals read apart at a glance. It breathes
+## and blinks while idle, flinches on hit() and slumps grey once defeated.
+
+const BLINK_EVERY: Vector2 = Vector2(2.4, 5.0)
+const BREATH_HZ: float = 0.35
 
 var color: Color = Color.WHITE
 var variant: int = 0
@@ -11,10 +15,27 @@ var hurt: float = 0.0:
 		hurt = v
 		queue_redraw()
 
+## Idle motion; off for small ladder thumbnails and with reduce motion.
+var alive: bool = true:
+	set(v):
+		alive = v
+		set_process(v)
+var defeated: bool = false:
+	set(v):
+		defeated = v
+		queue_redraw()
+var dimmed: bool = false:
+	set(v):
+		dimmed = v
+		queue_redraw()
+
 var _c: Vector2
 var _k: float
 var _jolt: Vector2 = Vector2.ZERO
 var _frame: StyleBoxFlat = Ui.box(Color.BLACK, 34)
+var _time: float = 0.0
+var _blink: float = 0.0
+var _next_blink: float = 1.5
 
 
 func _init() -> void:
@@ -30,6 +51,22 @@ func setup(tint: Color, index: int) -> void:
 	queue_redraw()
 
 
+func _process(delta: float) -> void:
+	if Ui.reduce_motion() or defeated:
+		if _blink != 0.0 or _time != 0.0:
+			_blink = 0.0
+			_time = 0.0
+			queue_redraw()
+		return
+	_time += delta
+	_next_blink -= delta
+	if _next_blink <= 0.0:
+		_blink = 1.0
+		_next_blink = randf_range(BLINK_EVERY.x, BLINK_EVERY.y)
+	_blink = maxf(0.0, _blink - delta * 8.0)
+	queue_redraw()
+
+
 func hit() -> void:
 	var t: Tween = create_tween()
 	t.tween_property(self, "hurt", 1.0, 0.05)
@@ -40,11 +77,16 @@ func _draw() -> void:
 	var half: float = minf(size.x, size.y) * 0.5
 	_k = half
 	_jolt = Vector2(sin(hurt * 40.0), cos(hurt * 31.0)) * hurt * 0.06
+	_jolt.y += sin(_time * TAU * BREATH_HZ) * 0.018 + (0.12 if defeated else 0.0)
 	_c = size * 0.5
-	var skin: Color = color.lerp(Ui.BAD, hurt * 0.6)
-	var dark: Color = color.darkened(0.55)
-	_frame.bg_color = color.darkened(0.72)
-	_frame.border_color = Color(color, 0.7)
+	var base: Color = color
+	if defeated or dimmed:
+		var grey: float = base.get_luminance()
+		base = base.lerp(Color(grey, grey, grey), 0.75 if defeated else 0.85).darkened(0.25 if defeated else 0.45)
+	var skin: Color = base.lerp(Ui.BAD, hurt * 0.6)
+	var dark: Color = base.darkened(0.55)
+	_frame.bg_color = base.darkened(0.72)
+	_frame.border_color = Color(base, 0.7)
 	draw_style_box(_frame, Rect2(Vector2.ZERO, size))
 	match variant:
 		0: _apprentice(skin, dark)
@@ -92,8 +134,9 @@ func _shoulders(col: Color, wide: float = 0.72) -> void:
 
 
 func _eyes(col: Color, y: float = -0.08, gap: float = 0.17, r: float = 0.06) -> void:
-	_oval(Vector2(-gap, y), Vector2(r, r * 1.1), col)
-	_oval(Vector2(gap, y), Vector2(r, r * 1.1), col)
+	var squash: float = 1.1 * (1.0 - _blink * 0.85) * (0.35 if defeated else 1.0)
+	_oval(Vector2(-gap, y), Vector2(r, r * squash), col)
+	_oval(Vector2(gap, y), Vector2(r, r * squash), col)
 
 
 func _apprentice(skin: Color, dark: Color) -> void:

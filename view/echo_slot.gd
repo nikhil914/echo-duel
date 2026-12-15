@@ -38,8 +38,9 @@ func setup(def: CardDef, slot_index: int) -> void:
 		_style.bg_color = Color(1, 1, 1, 0.03)
 		_style.border_color = Color(Ui.MUTED, 0.25)
 		_style.set_border_width_all(3)
-		var l: Label = Ui.label("silent", 26, Color(Ui.MUTED, 0.5))
+		var l: Label = Ui.label(Strings.SILENT, 28, Color(Ui.MUTED, 0.55))
 		add_child(l)
+		accessibility_name = Strings.A11Y_EMPTY_ECHO
 		add_child(_overlay)
 		return
 	var col: Color = KindStyle.color(def.kind)
@@ -57,14 +58,16 @@ func setup(def: CardDef, slot_index: int) -> void:
 	var info: VBoxContainer = Ui.vbox(-6)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var title: Label = Ui.label(def.title, 26 if index == 0 else 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	accessibility_name = Strings.A11Y_ECHO % [def.title, def.echo_power, Duel.ECHO_DEPTH - index]
+	var title: Label = Ui.label(def.title, 30 if index == 0 else 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	title.add_theme_font_override("font", Ui.font(600))
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.custom_minimum_size = Vector2(40, 0)
 	info.add_child(title)
 	var power: HBoxContainer = Ui.hbox(8)
-	power.add_child(KindStyle.tag(str(def.echo_power), 46 if index == 0 else 40, CardWidget.ECHO_TINT))
-	power.add_child(KindStyle.tag("echo", 22, Color(CardWidget.ECHO_TINT, 0.7)))
+	power.add_child(Ui.tag(str(def.echo_power), 52 if index == 0 else 46, Ui.ECHO, 650))
+	power.add_child(Ui.tag(Strings.ECHO, 28, Color(Ui.ECHO, 0.8), 500))
 	info.add_child(power)
 	row.add_child(info)
 	add_child(row)
@@ -81,12 +84,12 @@ func _draw_overlay() -> void:
 	if card != null:
 		var left: int = Duel.ECHO_DEPTH - index
 		for i: int in left:
-			var p: Vector2 = Vector2(r.size.x - 8.0 - i * 20.0, r.size.y - 8.0)
-			_overlay.draw_circle(p, 6.0, CardWidget.ECHO_TINT, true, -1.0, true)
+			var p: Vector2 = Vector2(r.size.x - 12.0 - i * 24.0, r.size.y - 12.0)
+			_overlay.draw_circle(p, 8.0, Ui.ECHO, true, -1.0, true)
 	if glow > 0.0:
 		var g: Rect2 = r.grow(8.0)
-		var sb: StyleBoxFlat = Ui.box(Color(CardWidget.ECHO_TINT, glow * 0.25), 24)
-		sb.border_color = Color(CardWidget.ECHO_TINT.lightened(0.4), glow)
+		var sb: StyleBoxFlat = Ui.box(Color(Ui.ECHO, glow * 0.25), 24)
+		sb.border_color = Color(Ui.ECHO.lightened(0.4), glow)
 		sb.set_border_width_all(6)
 		_overlay.draw_style_box(sb, g)
 	if hushed:
@@ -96,5 +99,5 @@ func _draw_overlay() -> void:
 		_overlay.draw_line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), hush, 8.0, true)
 		var font: Font = _overlay.get_theme_default_font()
 		var y: float = r.size.y * 0.5 + 12.0
-		_overlay.draw_string_outline(font, Vector2(0, y), "HUSHED", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, 10, Ui.BG)
-		_overlay.draw_string(font, Vector2(0, y), "HUSHED", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, hush)
+		_overlay.draw_string_outline(font, Vector2(0, y), Strings.HUSHED, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, 10, Ui.BG)
+		_overlay.draw_string(font, Vector2(0, y), Strings.HUSHED, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, hush)

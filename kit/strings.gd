@@ -1,0 +1,163 @@
+class_name Strings
+extends RefCounted
+## Every player-facing string, kept in one place for later localization.
+
+# Shell
+const BACK: String = "Back"
+const PLAY: String = "Play"
+const CONTINUE: String = "Continue"
+const RIVALS: String = "Rivals"
+const SETTINGS: String = "Settings"
+const HOW_TO_PLAY: String = "How to play"
+const QUIT_TITLE: String = "Quit %s?"
+const KEEP_PLAYING: String = "Keep playing"
+const QUIT: String = "Quit"
+const VERSION_LINE: String = "%s %s"
+const STARS_TOTAL: String = "%d of %d stars"
+
+# Title
+const APP_TITLE: String = "Echo Duel"
+const TAGLINE: String = "Every card you play comes back for three more rounds."
+const CONTINUE_VS: String = "Next: %s"
+const ALL_BEATEN: String = "Every rival beaten. Chase three stars."
+
+# Ladder
+const LOCKED: String = "Beat %s to unlock"
+const REWARD: String = "Win: %s"
+const REWARD_TAKEN: String = "Won %s"
+const FINAL_RIVAL: String = "Final rival"
+
+# Rival intro
+const DUEL: String = "Duel"
+const HP: String = "%d HP"
+const RIVAL_DECK: String = "Their deck"
+const YOUR_REWARD: String = "First win gives you"
+const STYLES: Array[String] = [
+	"Brawler. Hits hard and often.",
+	"Warden. Guards first, strikes later.",
+	"Planner. Sets up echoes for rounds ahead.",
+]
+
+# Duel
+const ROUND: String = "Round %d"
+const ROUND_OF: String = "Round %d of %d"
+const YOU: String = "You"
+const PAUSE: String = "Pause"
+const HELP: String = "Help"
+const PICK_A_CARD: String = "Pick a card"
+const PLAY_CARD: String = "Play %s"
+const SKIP: String = "Tap to skip"
+const CONTINUE_TAP: String = "Tap to continue"
+const OPENING: String = "Every card you play echoes for 3 more rounds."
+const PICKS: String = "%s picks..."
+const PLAYS: String = "%s plays %s"
+const ECHOES_NEXT: String = "%d of your cards echo next round."
+const ECHOES_NEXT_ONE: String = "1 of your cards echoes next round."
+const FORECAST: String = "Your echoes this round"
+const FORECAST_NONE: String = "No echoes yet. Your first card starts the track."
+const NOW: String = "now"
+const ECHO: String = "echo"
+const SILENT: String = "empty"
+const RECOIL: String = "Recoil %d"
+const HUSHED: String = "HUSHED"
+const VICTORY: String = "Victory"
+const DEFEAT: String = "Defeat"
+const DRAW: String = "Draw"
+
+# Event log
+const OWNER_YOU: String = "Your"
+const OWNER_RIVAL: String = "%s's"
+const ECHO_SUFFIX: String = " echo"
+const EV_HUSHED: String = "%s is hushed"
+const EV_HUSHES: String = " hushes %d echo"
+const EV_HUSHES_MANY: String = " hushes %d echoes"
+const EV_HUSH_NONE: String = " finds nothing to hush"
+const EV_GUARDS: String = " guards %d"
+const EV_BREAKS: String = " breaks %d guard"
+const EV_BREAK_NONE: String = " finds no guard"
+const EV_CHARGES: String = " charges +%d"
+const EV_HEALS: String = " heals %d"
+const EV_HEAL_NONE: String = " heals nothing"
+const EV_RECOIL: String = ", recoil %d"
+const EV_HIT: String = " %s for %d"
+const EV_BLOCKED: String = " (%d blocked)"
+const VERBS: Array[String] = ["hits", "pierces", "drains"]
+const FLOAT_HUSH: String = "Hush"
+const FLOAT_NO_ECHO: String = "No echo"
+const FLOAT_BLOCKED: String = "%d blocked"
+const FLOAT_RECOIL: String = "-%d recoil"
+const FLOAT_FULL: String = "Full"
+
+# Coach (first duel only)
+const COACH: Array[String] = [
+	"Pick any card. It fires now at its left number.",
+	"Your card is echoing on your track. It fires again at its right number.",
+	"Echoes stack. Up to three fire with every new card.",
+	"Watch the rival's track too. Guard against what is coming back.",
+]
+
+# Pause
+const PAUSED: String = "Paused"
+const RESUME: String = "Resume"
+const RESTART_DUEL: String = "Restart duel"
+const LEAVE_DUEL: String = "Leave duel"
+const LEAVE_CONFIRM: String = "Leave this duel? This round and the ones before it are lost."
+const LEAVE: String = "Leave"
+const STAY: String = "Stay"
+
+# Results
+const NEXT_RIVAL: String = "Next rival"
+const RETRY: String = "Retry"
+const TRY_AGAIN: String = "Try again"
+const NEW_CARD: String = "New card for your deck"
+const STAT_ROUNDS: String = "Rounds"
+const STAT_HP: String = "HP left"
+const STAT_DEALT: String = "Damage dealt"
+const WON_IN: String = "Won in %d rounds with %d HP left."
+const LOST_HP: String = "%s won with %d HP left."
+const LOST_ROUNDS: String = "Out of rounds. %s kept more health."
+const DRAW_DOWN: String = "Both of you fell in round %d."
+const DRAW_EVEN: String = "Dead even after %d rounds."
+const BIGGEST_HIT: String = "Biggest blow: %s for %d."
+const TIPS: Array[String] = [
+	"Guard echoes block every round they fire. Stack them before big hits land.",
+	"Break strips guard before attacks. Time it while their guard echoes.",
+	"Hush cancels the newest echo. Save it for their strongest card.",
+	"Slow cards grow in echo. Play them early so all three echoes land.",
+]
+
+# Settings
+const SOUND: String = "Sound"
+const VIBRATION: String = "Vibration"
+const REDUCE_MOTION: String = "Reduce motion"
+const REDUCE_MOTION_SUB: String = "No screen shake, drifting rings or sparks."
+const FAST_REPLAY: String = "Fast replays"
+const FAST_REPLAY_SUB: String = "Rounds play back twice as fast."
+const REPLAY_TUTORIAL: String = "Replay first duel tips"
+const TUTORIAL_RESET: String = "Tips will show in your next duel."
+const CREDITS: String = "Credits"
+const PRIVACY: String = "Privacy"
+const PRIVACY_TEXT: String = "Echo Duel works fully offline. It has no ads, no accounts and no analytics, and it sends nothing over the network. Your progress and settings stay on this device and are removed when you uninstall the game."
+const CREDITS_LINES: Array[String] = [
+	"Design, code, card art and sound are original to Echo Duel.",
+	"Fredoka font by The Fredoka Project Authors, SIL Open Font License 1.1.",
+	"Built with the Godot Engine, MIT license.",
+]
+
+# How to play
+const HOW_TO: Array[String] = [
+	"Each round you and the rival both pick one card in secret.",
+	"Your card fires now at its left number.",
+	"Then it echoes: for the next 3 rounds it fires again at its right number. The dots on an echo show how many times it has left.",
+	"All echoes fire every round, so a weak card now can win the next three.",
+	"Each round goes Hush, Guard, Break, Charge, attacks, then Mend. Guard and charge last one round.",
+]
+const CARD_KINDS: String = "Card kinds"
+
+# Accessibility
+const A11Y_CARD: String = "%s, %s card. Fires %d now, %d as echo. %s"
+const A11Y_ECHO: String = "%s echo, fires %d, %d rounds left"
+const A11Y_EMPTY_ECHO: String = "Empty echo slot"
+const A11Y_HP: String = "%s health %d of %d"
+const A11Y_HIDDEN: String = "Rival card, face down"
+const A11Y_NO_CARD: String = "No card yet"

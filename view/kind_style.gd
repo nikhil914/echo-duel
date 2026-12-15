@@ -41,6 +41,4 @@ static func face(kind: int) -> Color:
 ## Single-line label that keeps its natural width inside a row (Ui.label wraps, which
 ## collapses it to one letter per line in an HBox).
 static func tag(text: String, size: int, col: Color = Ui.TEXT) -> Label:
-	var l: Label = Ui.label(text, size, col)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	return l
+	return Ui.tag(text, size, col)
