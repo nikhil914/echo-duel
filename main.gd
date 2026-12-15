@@ -7,6 +7,8 @@ const KIND_ICON: float = 64.0
 var ladder: LadderDef = load("res://data/ladder.tres")
 var _rings: RingLayer
 var _pulse_tween: Tween
+## Chapter shown on the rival map; -1 opens the chapter of the next unbeaten level.
+var _chapter: int = -1
 
 
 func app_title() -> String:
@@ -18,11 +20,11 @@ func tagline() -> String:
 
 
 func level_count() -> int:
-	return ladder.rivals.size()
+	return ladder.level_count()
 
 
 func level_name(level: int) -> String:
-	return ladder.rivals[level].title
+	return ladder.levels[level].rival.title
 
 
 func make_game(level: int) -> Control:
@@ -57,41 +59,97 @@ func title_extras(box: VBoxContainer) -> void:
 	if next >= 0:
 		box.add_child(Ui.button(label, func() -> void: show_intro(next)))
 		if not first:
-			box.add_child(Ui.label(Strings.CONTINUE_VS % level_name(next), Ui.FONT_SMALL, Ui.MUTED))
+			box.add_child(Ui.label(Strings.CONTINUE_VS % [next + 1, level_name(next)], Ui.FONT_SMALL, Ui.MUTED))
 	else:
 		box.add_child(Ui.label(Strings.ALL_BEATEN, Ui.FONT_SMALL, Ui.GOLD))
-	box.add_child(Ui.button(Strings.RIVALS, show_levels, 0.0, Ui.Style.PRIMARY if next < 0 else Ui.Style.SECONDARY))
+	box.add_child(Ui.button(Strings.RIVALS, open_map, 0.0, Ui.Style.PRIMARY if next < 0 else Ui.Style.SECONDARY))
 	box.add_child(Ui.button(Strings.HOW_TO_PLAY, show_how_to, 0.0, Ui.Style.QUIET))
 
 
-# --- Rival ladder -------------------------------------------------------------------
+# --- Rival map ----------------------------------------------------------------------
+
+## Opens the map at the chapter of the next unbeaten level.
+func open_map() -> void:
+	_chapter = -1
+	show_levels()
+
 
 func show_levels() -> void:
 	_set_screen("levels")
+	var current: int = Save.next_level(level_count())
+	if _chapter < 0:
+		_chapter = ladder.chapter_of(current if current >= 0 else level_count() - 1)
+	_chapter = clampi(_chapter, 0, ladder.chapter_count() - 1)
 	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
 	box.add_child(_top_bar(Strings.RIVALS, show_title))
 	var total: HBoxContainer = Ui.hbox(Ui.SPACE_XS)
 	total.alignment = BoxContainer.ALIGNMENT_CENTER
 	total.add_child(Ui.stars(1, 44.0, 1))
-	total.add_child(Ui.tag(Strings.STARS_TOTAL % [Save.total_stars(), level_count() * 3], Ui.FONT, Ui.GOLD))
+	total.add_child(Ui.tag(Strings.STARS_TOTAL % [Save.total_stars(), level_count() * 3], Ui.FONT_SMALL, Ui.GOLD))
 	box.add_child(total)
+	box.add_child(_chapter_header(_chapter))
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var list: VBoxContainer = Ui.vbox(Ui.SPACE_S)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var current: int = Save.next_level(level_count())
 	var focus: Control = null
-	for i: int in level_count():
+	var r: Vector2i = ladder.chapter_range(_chapter)
+	for i: int in range(r.x, r.y):
 		var row: Button = _ladder_row(i, i == current)
 		list.add_child(row)
-		if i == current or (focus == null and current < 0):
+		if i == current or (focus == null and (current < 0 or current > i) and i == r.x):
 			focus = row
 	scroll.add_child(list)
 	box.add_child(scroll)
 	_root.add_child(box)
 	if focus != null:
 		_scroll_to.call_deferred(scroll, focus)
+
+
+func _chapter_header(chapter: int) -> PanelContainer:
+	var r: Vector2i = ladder.chapter_range(chapter)
+	var tint: Color = ladder.levels[r.y - 1].rival.color
+	var panel: PanelContainer = Ui.panel(Ui.PANEL, Ui.RADIUS)
+	var sb: StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
+	sb.border_color = Color(tint, 0.6)
+	sb.set_border_width_all(3)
+	sb.content_margin_top = Ui.SPACE_XS
+	sb.content_margin_bottom = Ui.SPACE_XS
+	var row: HBoxContainer = Ui.hbox(Ui.SPACE_XS)
+	var prev: Button = Ui.icon_button(Icon.Glyph.BACK, Strings.PREV_CHAPTER, _turn_chapter.bind(-1))
+	prev.disabled = chapter == 0
+	row.add_child(prev)
+	var mid: VBoxContainer = Ui.vbox(2)
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.alignment = BoxContainer.ALIGNMENT_CENTER
+	mid.add_child(Ui.label(Strings.CHAPTER % [chapter + 1, ladder.chapter_count()], Ui.FONT_CAPTION, Ui.MUTED))
+	var name: String = Strings.CHAPTER_NAMES[chapter] if chapter < Strings.CHAPTER_NAMES.size() else ""
+	mid.add_child(Ui.heading(name, Ui.FONT_TITLE, tint.lightened(0.3)))
+	var got: int = 0
+	for i: int in range(r.x, r.y):
+		got += Save.stars(i)
+	var line: HBoxContainer = Ui.hbox(Ui.SPACE_XS)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_child(Ui.stars(1, 36.0, 1))
+	line.add_child(Ui.tag(Strings.STARS_TOTAL % [got, (r.y - r.x) * 3], Ui.FONT_CAPTION, Ui.GOLD))
+	mid.add_child(line)
+	var twist: int = TwistInfo.new_in_chapter(ladder, chapter)
+	if twist >= 0:
+		mid.add_child(Ui.label(Strings.NEW_TWIST % TwistInfo.title(twist), Ui.FONT_CAPTION, Ui.ECHO))
+	row.add_child(mid)
+	var next: Button = Ui.icon_button(Icon.Glyph.NEXT, Strings.NEXT_CHAPTER, _turn_chapter.bind(1))
+	next.disabled = chapter >= ladder.chapter_count() - 1
+	row.add_child(next)
+	panel.add_child(row)
+	panel.accessibility_name = "%s. %s. %s" % [Strings.CHAPTER % [chapter + 1, ladder.chapter_count()], name, Strings.STARS_TOTAL % [got, (r.y - r.x) * 3]]
+	return panel
+
+
+func _turn_chapter(step: int) -> void:
+	_chapter = clampi(_chapter + step, 0, ladder.chapter_count() - 1)
+	Sfx.play("tap")
+	show_levels()
 
 
 func _scroll_to(scroll: ScrollContainer, row: Control) -> void:
@@ -102,14 +160,15 @@ func _scroll_to(scroll: ScrollContainer, row: Control) -> void:
 
 
 func _ladder_row(i: int, current: bool) -> Button:
-	var rival: DuelistDef = ladder.rivals[i]
+	var lv: LevelDef = ladder.levels[i]
+	var rival: DuelistDef = lv.rival
 	var open: bool = Save.is_unlocked(i)
 	var stars: int = Save.stars(i)
 	var b: Button = Ui.button("", show_intro.bind(i), 0.0, Ui.Style.QUIET)
 	b.disabled = not open
 	var sb: StyleBoxFlat = Ui.box(Ui.PANEL if open else Ui.BG.lerp(Ui.PANEL, 0.5))
-	sb.border_color = rival.color if current else Ui.LINE
-	sb.set_border_width_all(5 if current else 2)
+	sb.border_color = rival.color if current else (Color(Ui.GOLD, 0.55) if lv.boss and open else Ui.LINE)
+	sb.set_border_width_all(5 if current else (3 if lv.boss else 2))
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var s: StyleBoxFlat = sb.duplicate()
 		if state == "pressed":
@@ -119,14 +178,18 @@ func _ladder_row(i: int, current: bool) -> Button:
 			s.border_color = Ui.ECHO
 			s.set_border_width_all(6)
 		b.add_theme_stylebox_override(state, s)
-	b.custom_minimum_size = Vector2(0, LADDER_PORTRAIT + Ui.SPACE_M)
+	var marks: PackedStringArray = _row_marks(i)
+	var show_marks: bool = open and not marks.is_empty()
+	# A row with twist marks carries one more caption line, so it grows to fit.
+	var extra: float = Ui.FONT_CAPTION + 14.0 if show_marks else 0.0
+	b.custom_minimum_size = Vector2(0, LADDER_PORTRAIT + Ui.SPACE_M + extra)
 	var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = Ui.SPACE_S
 	row.offset_right = -Ui.SPACE_S
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var portrait: RivalPortrait = RivalPortrait.new()
-	portrait.setup(rival.color, i)
+	portrait.setup(rival.color, rival.look)
 	portrait.custom_minimum_size = Vector2(LADDER_PORTRAIT, LADDER_PORTRAIT)
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	portrait.alive = false
@@ -139,9 +202,11 @@ func _ladder_row(i: int, current: bool) -> Button:
 	name_row.add_child(Ui.tag("%d" % (i + 1), Ui.FONT, Ui.MUTED, 600))
 	name_row.add_child(Ui.tag(rival.title, Ui.FONT_TITLE, rival.color.lightened(0.3) if open else Ui.MUTED, 650))
 	info.add_child(name_row)
-	var sub: String = rival.epithet if open else Strings.LOCKED % ladder.rivals[i - 1].title
+	var sub: String = rival.epithet if open else Strings.LOCKED % level_name(i - 1)
 	var sub_label: Label = Ui.label(sub, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
 	info.add_child(sub_label)
+	if show_marks:
+		info.add_child(Ui.label(" · ".join(marks), Ui.FONT_CAPTION, Ui.GOLD if lv.boss else Ui.ECHO, HORIZONTAL_ALIGNMENT_LEFT))
 	if open:
 		var row_stars: StarRow = Ui.stars(stars, 40.0)
 		row_stars.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -154,16 +219,31 @@ func _ladder_row(i: int, current: bool) -> Button:
 		lock.custom_minimum_size = Vector2(80, 80)
 		lock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lock)
-	elif rival.reward != "":
-		row.add_child(_reward_chip(rival.reward, stars > 0))
+	elif lv.reward != "":
+		row.add_child(_reward_chip(lv.reward, stars > 0))
 	for c: Node in row.find_children("*", "Control", true, false):
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(row)
-	var state: String = Strings.LOCKED % ladder.rivals[i - 1].title if not open else Strings.STARS_TOTAL % [stars, 3]
-	b.accessibility_name = "%s, %s. %s" % [rival.title, rival.epithet, state]
+	var state: String = Strings.LOCKED % level_name(i - 1) if not open else Strings.STARS_TOTAL % [stars, 3]
+	if show_marks:
+		state += ". " + ", ".join(marks)
+	b.accessibility_name = "%d. %s, %s. %s" % [i + 1, rival.title, rival.epithet, state]
 	if current and not Ui.reduce_motion():
 		_pulse(b)
 	return b
+
+
+## Short tags for a map row: boss or final rival, then the level's twists.
+func _row_marks(i: int) -> PackedStringArray:
+	var lv: LevelDef = ladder.levels[i]
+	var marks: PackedStringArray = PackedStringArray()
+	if i == level_count() - 1:
+		marks.append(Strings.FINAL_RIVAL)
+	elif lv.boss:
+		marks.append(Strings.CHAPTER_BOSS)
+	for t: int in lv.twists():
+		marks.append(TwistInfo.title(t))
+	return marks
 
 
 func _reward_chip(card_id: String, taken: bool) -> VBoxContainer:
@@ -199,7 +279,9 @@ func next_level(level: int) -> void:
 func show_intro(level: int) -> void:
 	_set_screen("intro")
 	_level = level
-	var rival: DuelistDef = ladder.rivals[level]
+	_chapter = ladder.chapter_of(level)
+	var lv: LevelDef = ladder.levels[level]
+	var rival: DuelistDef = lv.rival
 	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
 	box.add_child(_top_bar(Strings.RIVALS, show_levels))
 	var scroll: ScrollContainer = ScrollContainer.new()
@@ -208,14 +290,18 @@ func show_intro(level: int) -> void:
 	var body: VBoxContainer = Ui.vbox(Ui.SPACE_S)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var portrait: RivalPortrait = RivalPortrait.new()
-	portrait.setup(rival.color, level)
+	portrait.setup(rival.color, rival.look)
 	portrait.custom_minimum_size = Vector2(300, 300)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	body.add_child(portrait)
 	body.add_child(Ui.heading(rival.title, Ui.FONT_BIG, rival.color.lightened(0.3)))
 	body.add_child(Ui.label(rival.epithet, Ui.FONT, Ui.MUTED))
+	var place: String = Strings.CHAPTER % [lv.chapter + 1, ladder.chapter_count()]
 	if level == level_count() - 1:
-		body.add_child(Ui.label(Strings.FINAL_RIVAL, Ui.FONT_SMALL, Ui.GOLD))
+		place = Strings.FINAL_RIVAL
+	elif lv.boss:
+		place = "%s · %s" % [Strings.CHAPTER_BOSS, Strings.CHAPTER_NAMES[lv.chapter]]
+	body.add_child(Ui.label(place, Ui.FONT_SMALL, Ui.GOLD if lv.boss else Ui.MUTED))
 	var facts: HBoxContainer = Ui.hbox(Ui.SPACE_M)
 	facts.alignment = BoxContainer.ALIGNMENT_CENTER
 	facts.add_child(Ui.tag(Strings.HP % rival.hp, Ui.FONT, Ui.TEXT, 650))
@@ -225,13 +311,18 @@ func show_intro(level: int) -> void:
 	body.add_child(Ui.gap(Ui.SPACE_XS))
 	body.add_child(Ui.label(Strings.RIVAL_DECK, Ui.FONT_SMALL, Ui.MUTED))
 	body.add_child(_deck_kinds(rival.deck))
-	if rival.reward != "" and Save.stars(level) == 0:
+	if not lv.twists().is_empty():
+		body.add_child(Ui.gap(Ui.SPACE_XS))
+		body.add_child(Ui.label(Strings.TWISTS, Ui.FONT_SMALL, Ui.MUTED))
+		for t: int in lv.twists():
+			body.add_child(_twist_card(lv, t))
+	if lv.reward != "" and Save.stars(level) == 0:
 		body.add_child(Ui.gap(Ui.SPACE_XS))
 		body.add_child(Ui.label(Strings.YOUR_REWARD, Ui.FONT_SMALL, Ui.MUTED))
 		var card: CardWidget = CardWidget.new()
 		card.custom_minimum_size = Vector2(260, 340)
 		card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		card.show_face(ladder.book.get_card(rival.reward))
+		card.show_face(ladder.book.get_card(lv.reward))
 		body.add_child(card)
 	scroll.add_child(body)
 	box.add_child(scroll)
@@ -239,6 +330,15 @@ func show_intro(level: int) -> void:
 	box.add_child(go)
 	_root.add_child(box)
 	go.grab_focus.call_deferred()
+
+
+func _twist_card(lv: LevelDef, twist: int) -> PanelContainer:
+	var panel: PanelContainer = Ui.panel(Ui.PANEL_HI, Ui.RADIUS_S)
+	var col: VBoxContainer = Ui.vbox(2)
+	col.add_child(Ui.tag(TwistInfo.title(twist), Ui.FONT_SMALL, Ui.ECHO, 650))
+	col.add_child(Ui.label(TwistInfo.line(lv, twist, ladder.book), Ui.FONT_CAPTION, Ui.TEXT))
+	panel.add_child(Ui.margin(col, Ui.SPACE_XS))
+	return panel
 
 
 func _deck_kinds(deck: PackedStringArray) -> HFlowContainer:
@@ -370,12 +470,13 @@ func settings_extras(box: VBoxContainer) -> void:
 func results_body(won: bool, stars: int, text: String) -> Control:
 	var view: DuelView = _game as DuelView
 	var info: Dictionary = view.result_info() if view != null else {}
-	var rival: DuelistDef = ladder.rivals[_level]
+	var lv: LevelDef = ladder.levels[_level]
+	var rival: DuelistDef = lv.rival
 	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
 	var head: String = Strings.VICTORY if won else (Strings.DRAW if bool(info.get("draw", false)) else Strings.DEFEAT)
 	box.add_child(Ui.heading(head, Ui.FONT_BIG, Ui.GOOD if won else Ui.BAD))
 	var portrait: RivalPortrait = RivalPortrait.new()
-	portrait.setup(rival.color, _level)
+	portrait.setup(rival.color, rival.look)
 	portrait.defeated = won
 	portrait.custom_minimum_size = Vector2(200, 200)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -388,6 +489,10 @@ func results_body(won: bool, stars: int, text: String) -> Control:
 		_fill_stars(row, stars)
 		if not info.is_empty():
 			box.add_child(_stats(info))
+		if lv.boss and bool(info.get("first_win", false)):
+			box.add_child(Ui.label(Strings.CHAPTER_CLEARED % Strings.CHAPTER_NAMES[lv.chapter], Ui.FONT_SMALL, Ui.GOLD))
+			if lv.chapter + 1 < ladder.chapter_count():
+				box.add_child(Ui.label(Strings.CHAPTER_OPENS % Strings.CHAPTER_NAMES[lv.chapter + 1], Ui.FONT_CAPTION, Ui.MUTED))
 		var reward: String = str(info.get("reward", ""))
 		if reward != "":
 			box.add_child(Ui.label(Strings.NEW_CARD, Ui.FONT_SMALL, Ui.GOLD))

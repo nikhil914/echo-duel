@@ -1,0 +1,90 @@
+# Echo Duel levels (1.2.0)
+
+The rival ladder grows from 8 rivals to 100 levels in 10 chapters of 10. This note
+records how the levels are built and tuned, so they can be changed later without
+hand-editing a hundred entries.
+
+## Shape
+
+| Chapter | Name | Levels | New twist |
+|---------|------|--------|-----------|
+| 1 | Apprentice Hall | 1-10 | none (the 8 original rivals, then Wren and Hollow Bell) |
+| 2 | Lantern Docks | 11-20 | Head start |
+| 3 | Glass Orchard | 21-30 | Short fuse |
+| 4 | Salt Marsh | 31-40 | Narrow hand |
+| 5 | Clocktower | 41-50 | Wide hand |
+| 6 | Ember Wastes | 51-60 | Worn |
+| 7 | Mirror Lake | 61-70 | Kindled |
+| 8 | Storm Spire | 71-80 | mixes earlier twists, up to two per level |
+| 9 | Hushed Vault | 81-90 | mixes earlier twists, up to two per level |
+| 10 | The Last Hall | 91-100 | the original rivals return; The Last Echo is the final rival |
+
+- Every 10th level is a chapter boss: gold border on the map, "Chapter boss" on the
+  intro, and a "chapter cleared" line on the first win.
+- Bosses of chapters 1 to 4 add a card to your deck (Mirror Ward, Bastion, Siphon,
+  Silence), on top of the 7 cards the original rivals give.
+- Levels 1-8 are the original rivals, unchanged and at the same index, so stars in an
+  existing save stay on the same rivals and level 9 opens for anyone who beat level 8.
+
+## Twists
+
+Twists only change how a duel starts; the round rules are the same everywhere.
+
+| Twist | Setup |
+|-------|-------|
+| Head start | The rival starts with 1 echo on its track (2 from chapter 6). Support echoes are picked first, so it never opens with a free knockout. |
+| Short fuse | 12 rounds (10 for a boss). If no one falls, the bigger health share wins. |
+| Narrow hand | Both sides hold 3 cards. |
+| Wide hand | Both sides hold 5 cards. |
+| Worn | You start with 24 health. |
+| Kindled | You start with one of your echoes already on the track. |
+
+Each chapter from 2 to 7 uses its new twist on 7 of its 10 levels and replays an
+older twist on the other 3, so a twist is taught on a few levels before it mixes in.
+Every third level and each boss can add a second twist. A level never pairs the two hand
+sizes, or Head start with Worn, since together they end a duel before you can answer.
+The final rival always has Head start and Kindled: both sides open with echoes sounding.
+
+## Rivals and difficulty
+
+New rivals are built in `tools/make_data.gd` from three parts:
+
+- **Chapter tables:** name, epithet, AI style and a deck template for each rival.
+- **Deck templates:** 8 themes (blades, wall, tides, hush, cinder, leech, needle,
+  storm), each a base deck plus up to 5 upgrades applied in order.
+- **Tuning:** rival health, number of upgrades and AI skill per level, stored in
+  `tools/level_hp.json`.
+
+`tools/tune_levels.gd` writes the tuning. For each level it plays seeded duels with
+an expert bot (the planner AI at full skill) and searches for the settings that put
+the bot's win rate on the target curve:
+
+- a chapter opens near 85% (chapter 2) down to about 57% (chapter 10),
+- dips and recovers through the chapter,
+- and bottoms out at its boss, from about 45% down to about 25% for the final rival.
+
+It moves health first. If a rival is still too easy at its health cap it upgrades
+the deck; if it is still too hard at the health floor it uses a plainer deck and only
+then lowers the AI's skill, never below 0.6. Guard-heavy decks get a lower health cap
+so their duels do not drag on to the round limit, and bosses keep a health floor so
+they read as bosses.
+
+To change levels: edit the tables, run the tuner for the levels you touched, then
+rebuild the data.
+
+```sh
+~/godot/godot --headless --path . -s tools/tune_levels.gd -- levels=24,25   # or from=8 to=99
+~/godot/godot --headless --path . -s tools/make_data.gd
+~/godot/godot --headless --path . -s tools/balance_bot.gd -- games=100 skill=1.0
+```
+
+## Tests
+
+- `tests/unit/test_campaign.gd`: 100 levels in 10 chapters, the first 8 are the
+  originals, every deck and opening card exists, twists arrive one chapter at a time,
+  rewards, `data/ladder.tres` matches the generator and the tuning file, and duels
+  start with each level's setup.
+- `tests/unit/test_winnable.gd`: the expert bot wins every level within 30 seeded
+  tries.
+- `tests/unit/test_save.gd`: an old save with stars on the 8 original rivals opens
+  level 9.

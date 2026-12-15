@@ -13,5 +13,7 @@ enum Style { BRAWLER, WARDEN, PLANNER }
 ## 0 plays almost at random, 1 always takes its best scored card.
 @export_range(0.0, 1.0) var skill: float = 0.5
 @export var color: Color = Color.WHITE
+## Portrait headgear, 0..RivalPortrait.LOOKS - 1.
+@export var look: int = 0
 ## Card added to the player's deck after the first win against this rival.
 @export var reward: String = ""

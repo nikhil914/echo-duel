@@ -2,7 +2,7 @@ class_name Icon
 extends Control
 ## Small line icons drawn in code, so no icon font or image is needed.
 
-enum Glyph { BACK, PAUSE, HELP, GEAR, LOCK, CLOSE }
+enum Glyph { BACK, PAUSE, HELP, GEAR, LOCK, CLOSE, NEXT }
 
 var glyph: Glyph = Glyph.BACK:
 	set(v):
@@ -27,6 +27,8 @@ func _draw() -> void:
 	match glyph:
 		Glyph.BACK:
 			draw_polyline(PackedVector2Array([c + Vector2(r * 0.35, -r), c + Vector2(-r * 0.55, 0), c + Vector2(r * 0.35, r)]), color, w, true)
+		Glyph.NEXT:
+			draw_polyline(PackedVector2Array([c + Vector2(-r * 0.35, -r), c + Vector2(r * 0.55, 0), c + Vector2(-r * 0.35, r)]), color, w, true)
 		Glyph.PAUSE:
 			for x: float in [-0.42, 0.42]:
 				var rect: Rect2 = Rect2(c + Vector2(r * x - w * 0.6, -r * 0.85), Vector2(w * 1.2, r * 1.7))

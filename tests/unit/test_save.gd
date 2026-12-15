@@ -93,3 +93,12 @@ func test_unlock_and_next_level() -> void:
 	save.set_stars(1, 1)
 	save.set_stars(2, 1)
 	assert_eq(save.next_level(3), -1)
+
+
+func test_old_save_carries_over_into_the_longer_campaign() -> void:
+	_write('{"version": 2, "stars": {"0": 3, "1": 2, "2": 1, "3": 3, "4": 1, "5": 2, "6": 1, "7": 2}, "tutorial_done": true}')
+	save.load_data()
+	assert_eq(save.total_stars(), 15)
+	assert_true(save.is_unlocked(8))
+	assert_false(save.is_unlocked(9))
+	assert_eq(save.next_level(100), 8)
