@@ -56,9 +56,19 @@ $bt/apksigner sign --ks my.keystore --out build/echo-duel.apk build/aligned.apk
 
 ## Getting the APK from GitHub
 
-Actions → **APK** → **Run workflow**, then download the `echo-duel-apk` artifact
-from the finished run (kept for 14 days). Pushing a `v*` tag also attaches the APK
-to a GitHub release.
+Actions → **Release** → **Run workflow** with the tag box left empty, then
+download the `echo-duel-apk` artifact from the finished run (kept for 14 days).
+
+## Releasing
+
+1. Bump `config/version` in `project.godot` (and `version/code` in
+   `export_presets.cfg`) and add the notes as `docs/releases/v<version>.md`.
+2. Actions → **Release** → **Run workflow** on `main`, with the tag set to
+   `v<version>`.
+
+The run checks the tag matches `project.godot` and doesn't exist yet, builds and
+signs the APK, then creates the tag on `main` and publishes the GitHub release with
+the APK attached and the notes file as its text. Pushing a `v*` tag by hand does the same.
 
 The workflow signs with the keystore in the `APK_KEYSTORE_BASE64`,
 `APK_KEYSTORE_PASSWORD` and `APK_KEY_ALIAS` secrets. Without them it uses a
