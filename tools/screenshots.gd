@@ -78,6 +78,9 @@ func _initialize() -> void:
 		func() -> void: main.start_game(41),
 		30,
 		func() -> void: _shot("19_wide_hand"),
+		func() -> void: main.show_avatar(main.show_title, true),
+		30,
+		func() -> void: _shot("20_your_look"),
 	]
 
 

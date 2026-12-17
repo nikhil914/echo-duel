@@ -3,12 +3,17 @@ extends Shell
 const LADDER_PORTRAIT: float = 150.0
 const REWARD_ART: float = 72.0
 const KIND_ICON: float = 64.0
+const AVATAR_PREVIEW: float = 360.0
+const AVATAR_TILE: float = 170.0
+const SWATCH: float = 96.0
 
 var ladder: LadderDef = load("res://data/ladder.tres")
 var _rings: RingLayer
 var _pulse_tween: Tween
 ## Chapter shown on the rival map; -1 opens the chapter of the next unbeaten level.
 var _chapter: int = -1
+## Where the look picker goes on Done or back.
+var _after_avatar: Callable
 
 
 func app_title() -> String:
@@ -57,7 +62,7 @@ func title_extras(box: VBoxContainer) -> void:
 	var first: bool = Save.total_stars() == 0
 	var label: String = Strings.PLAY if first else Strings.CONTINUE
 	if next >= 0:
-		box.add_child(Ui.button(label, func() -> void: show_intro(next)))
+		box.add_child(Ui.button(label, func() -> void: _first_avatar(show_intro.bind(next))))
 		if not first:
 			box.add_child(Ui.label(Strings.CONTINUE_VS % [next + 1, level_name(next)], Ui.FONT_SMALL, Ui.MUTED))
 	else:
@@ -381,6 +386,9 @@ func go_back() -> void:
 			"intro":
 				show_levels()
 				return
+			"avatar":
+				_after_avatar.call()
+				return
 	super.go_back()
 
 
@@ -455,6 +463,9 @@ func _how_to_body(text_size: int) -> VBoxContainer:
 # --- Settings -----------------------------------------------------------------------
 
 func settings_extras(box: VBoxContainer) -> void:
+	var look_row: Button = _link_row(Strings.YOUR_LOOK, show_avatar.bind(show_settings))
+	look_row.tooltip_text = Strings.YOUR_LOOK_SUB
+	box.add_child(look_row)
 	box.add_child(Ui.toggle_row(Strings.FAST_REPLAY, Strings.FAST_REPLAY_SUB, "fast_replay", false))
 	var note: Label = Ui.label("", Ui.FONT_CAPTION, Ui.GOOD)
 	var tips: Button = _link_row(Strings.REPLAY_TUTORIAL, func() -> void:
@@ -463,6 +474,134 @@ func settings_extras(box: VBoxContainer) -> void:
 	box.add_child(tips)
 	note.accessibility_live = DisplayServer.LIVE_POLITE
 	box.add_child(note)
+
+
+# --- Your look --------------------------------------------------------------------
+
+## Shows the look picker once, before the first duel after it arrives.
+func _first_avatar(then: Callable) -> void:
+	if bool(Save.get_value("avatar_chosen", false)):
+		then.call()
+	else:
+		show_avatar(then, true)
+
+
+func show_avatar(then: Callable, first: bool = false, focus_look: int = -1, focus_colour: int = -1) -> void:
+	_set_screen("avatar")
+	var back: Callable = show_title if first else then
+	_after_avatar = back
+	var pick: int = int(Save.get_value("avatar", 0))
+	var colour: int = int(Save.get_value("avatar_color", 0))
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
+	box.add_child(_top_bar(Strings.AVATAR_TITLE, back))
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var body: VBoxContainer = Ui.vbox(Ui.SPACE_S)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var preview: CharacterBust = CharacterBust.new()
+	preview.set_look(CharacterLook.avatar(pick, colour))
+	preview.toward = Vector2(0, -1)
+	preview.custom_minimum_size = Vector2(AVATAR_PREVIEW, AVATAR_PREVIEW)
+	preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	preview.accessibility_name = Strings.A11Y_YOUR_BUST % Strings.AVATAR_NAMES[pick]
+	body.add_child(preview)
+	body.add_child(Ui.heading(Strings.AVATAR_NAMES[pick], Ui.FONT_BIG, CharacterLook.AVATAR_COLORS[colour].lightened(0.2)))
+	body.add_child(Ui.label(Strings.AVATAR_BLURBS[pick], Ui.FONT_SMALL, Ui.MUTED))
+	body.add_child(Ui.label(Strings.AVATAR_LOOKS, Ui.FONT_SMALL, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", Ui.SPACE_S)
+	grid.add_theme_constant_override("v_separation", Ui.SPACE_S)
+	var focus: Control = null
+	for i: int in CharacterLook.AVATAR_COUNT:
+		var tile: Button = _avatar_tile(i, colour, i == pick, then, first)
+		grid.add_child(tile)
+		if i == focus_look:
+			focus = tile
+	body.add_child(grid)
+	body.add_child(Ui.label(Strings.AVATAR_COLOURS, Ui.FONT_SMALL, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	var swatches: HFlowContainer = HFlowContainer.new()
+	swatches.add_theme_constant_override("h_separation", Ui.SPACE_S)
+	swatches.add_theme_constant_override("v_separation", Ui.SPACE_S)
+	for i: int in CharacterLook.AVATAR_COLORS.size():
+		var sw: Button = _swatch(i, i == colour, then, first)
+		swatches.add_child(sw)
+		if i == focus_colour:
+			focus = sw
+	body.add_child(swatches)
+	scroll.add_child(body)
+	box.add_child(scroll)
+	var done: Button = Ui.button(Strings.AVATAR_CONTINUE if first else Strings.AVATAR_DONE, func() -> void:
+		Save.set_value("avatar_chosen", true)
+		then.call())
+	box.add_child(done)
+	_root.add_child(box)
+	if focus == null:
+		done.grab_focus.call_deferred()
+	else:
+		focus.grab_focus.call_deferred()
+		preview.win.call_deferred()
+
+
+func _avatar_tile(i: int, colour: int, on: bool, then: Callable, first: bool) -> Button:
+	var b: Button = Ui.button("", func() -> void:
+		Save.set_value("avatar", i)
+		show_avatar(then, first, i, -1), 0.0, Ui.Style.QUIET)
+	_mark_selected(b, on, CharacterLook.AVATAR_COLORS[colour])
+	b.custom_minimum_size = Vector2(0, AVATAR_TILE + 64.0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col: VBoxContainer = Ui.vbox(2)
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	var bust: CharacterBust = CharacterBust.new()
+	bust.set_look(CharacterLook.avatar(i, colour))
+	bust.alive = false
+	bust.custom_minimum_size = Vector2(AVATAR_TILE - 20.0, AVATAR_TILE - 20.0)
+	bust.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(bust)
+	col.add_child(Ui.label(Strings.AVATAR_NAMES[i], Ui.FONT_CAPTION, Ui.TEXT if on else Ui.MUTED))
+	for c: Node in col.find_children("*", "Control", true, false):
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(col)
+	b.toggle_mode = true
+	b.button_pressed = on
+	b.accessibility_name = Strings.A11Y_AVATAR % [Strings.AVATAR_NAMES[i], Strings.AVATAR_BLURBS[i]]
+	return b
+
+
+func _swatch(i: int, on: bool, then: Callable, first: bool) -> Button:
+	var tint: Color = CharacterLook.AVATAR_COLORS[i]
+	var b: Button = Ui.button("", func() -> void:
+		Save.set_value("avatar_color", i)
+		show_avatar(then, first, -1, i), 0.0, Ui.Style.QUIET)
+	b.custom_minimum_size = Vector2(SWATCH, SWATCH)
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		var sb: StyleBoxFlat = Ui.box(tint, int(SWATCH * 0.5))
+		sb.border_color = Ui.TEXT if on else tint.darkened(0.4)
+		sb.set_border_width_all(8 if on else 3)
+		if state == "focus":
+			sb.bg_color = Color.TRANSPARENT
+			sb.border_color = Ui.ECHO
+			sb.set_border_width_all(4)
+			sb.expand_margin_left = 6
+			sb.expand_margin_right = 6
+			sb.expand_margin_top = 6
+			sb.expand_margin_bottom = 6
+		b.add_theme_stylebox_override(state, sb)
+	b.toggle_mode = true
+	b.button_pressed = on
+	b.accessibility_name = Strings.COLOUR_NAMES[i]
+	return b
+
+
+func _mark_selected(b: Button, on: bool, tint: Color) -> void:
+	for state: String in ["normal", "hover", "pressed"]:
+		var sb: StyleBoxFlat = Ui.box(Ui.PANEL_HI if on else Ui.PANEL, Ui.RADIUS_S)
+		sb.border_color = tint if on else Ui.LINE
+		sb.set_border_width_all(5 if on else 2)
+		b.add_theme_stylebox_override(state, sb)
 
 
 # --- Results ------------------------------------------------------------------------
@@ -475,12 +614,28 @@ func results_body(won: bool, stars: int, text: String) -> Control:
 	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
 	var head: String = Strings.VICTORY if won else (Strings.DRAW if bool(info.get("draw", false)) else Strings.DEFEAT)
 	box.add_child(Ui.heading(head, Ui.FONT_BIG, Ui.GOOD if won else Ui.BAD))
+	var pair: HBoxContainer = Ui.hbox(Ui.SPACE_M)
+	pair.alignment = BoxContainer.ALIGNMENT_CENTER
+	var me: CharacterBust = CharacterBust.new()
+	me.set_look(CharacterLook.saved_avatar())
+	me.toward = Vector2(0, -1)
+	me.custom_minimum_size = Vector2(240, 240)
+	pair.add_child(me)
 	var portrait: RivalPortrait = RivalPortrait.new()
 	portrait.setup(rival.color, rival.look)
-	portrait.defeated = won
-	portrait.custom_minimum_size = Vector2(200, 200)
-	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(portrait)
+	portrait.custom_minimum_size = Vector2(240, 240)
+	pair.add_child(portrait)
+	box.add_child(pair)
+	var draw: bool = bool(info.get("draw", false))
+	if won:
+		me.win.call_deferred()
+		portrait.defeated = true
+	elif draw:
+		me.mood = CharacterBust.Mood.DOWN
+		portrait.mood = CharacterBust.Mood.DOWN
+	else:
+		me.defeated = true
+		portrait.win.call_deferred()
 	if won:
 		var row: StarRow = Ui.stars(0, 110.0)
 		row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

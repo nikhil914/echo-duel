@@ -17,6 +17,10 @@ const SHAKE: float = 16.0
 const END_PAUSE: float = 1.3
 const COACH_PULSE: float = 1.6
 const FORECAST_ICON: float = 52.0
+const RIVAL_BUST: float = 190.0
+const PLAYER_BUST: float = 150.0
+## Damage at which a hit staggers a bust as hard as it goes.
+const BIG_HIT: float = 8.0
 
 var ladder: LadderDef
 var rival: DuelistDef
@@ -55,6 +59,7 @@ var _pulses: RingLayer
 var _backdrop: RingLayer
 var _blocker: Control
 var _portrait: RivalPortrait
+var _avatar: CharacterBust
 var _bars: Array[HpBar] = [null, null]
 var _guard_badges: Array[HBoxContainer] = [null, null]
 var _charge_badges: Array[HBoxContainer] = [null, null]
@@ -210,6 +215,8 @@ func _build_rival_header() -> HBoxContainer:
 	var row: HBoxContainer = Ui.hbox(22)
 	_portrait = RivalPortrait.new()
 	_portrait.setup(rival.color, rival.look)
+	_portrait.custom_minimum_size = Vector2(RIVAL_BUST, RIVAL_BUST)
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_portrait)
 	var info: VBoxContainer = Ui.vbox(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -233,14 +240,24 @@ func _build_rival_header() -> HBoxContainer:
 
 
 func _build_player_row() -> HBoxContainer:
-	var row: HBoxContainer = Ui.hbox(16)
-	row.add_child(Ui.tag(Strings.YOU, Ui.FONT, Ui.TEXT, 650))
+	var row: HBoxContainer = Ui.hbox(22)
+	_avatar = CharacterBust.new()
+	_avatar.set_look(CharacterLook.saved_avatar())
+	_avatar.toward = Vector2(0, -1)
+	_avatar.custom_minimum_size = Vector2(PLAYER_BUST, PLAYER_BUST)
+	_avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_avatar)
+	var info: VBoxContainer = Ui.vbox(6)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	var name_row: HBoxContainer = Ui.hbox(18)
+	name_row.add_child(Ui.tag(Strings.YOU, Ui.FONT, Ui.TEXT, 650))
+	name_row.add_child(_build_badges(0))
+	info.add_child(name_row)
 	_bars[0] = HpBar.new()
 	_bars[0].who = Strings.OWNER_YOU
-	_bars[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bars[0].size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_bars[0])
-	row.add_child(_build_badges(0))
+	info.add_child(_bars[0])
+	row.add_child(info)
 	return row
 
 
@@ -568,6 +585,7 @@ func _show_event(i: int) -> void:
 	var text: String = label
 	match int(e["kind"]):
 		CardDef.Kind.HUSH:
+			_bust(side).cast(col)
 			var q: Array = _hush_queue[foe]
 			for _k: int in amount:
 				if not q.is_empty():
@@ -581,18 +599,21 @@ func _show_event(i: int) -> void:
 			_float(_centre_of(_tracks[foe]), Strings.FLOAT_HUSH if amount > 0 else Strings.FLOAT_NO_ECHO, col)
 			Sfx.play("hush")
 		CardDef.Kind.GUARD:
+			_bust(side).block()
 			_guard[side] += amount
 			_set_badges(side)
 			text += Strings.EV_GUARDS % amount
 			_float(_centre_of(_guard_badges[side]), "+%d" % amount, col)
 			Sfx.play("guard")
 		CardDef.Kind.BREAK:
+			_bust(side).attack()
 			_guard[foe] -= amount
 			_set_badges(foe)
 			text += Strings.EV_BREAKS % amount if amount > 0 else Strings.EV_BREAK_NONE
 			_float(_centre_of(_guard_badges[foe]), "-%d" % amount if amount > 0 else "0", col)
 			Sfx.play("break")
 		CardDef.Kind.CHARGE:
+			_bust(side).cast(col)
 			_charge[side] += amount
 			_set_badges(side)
 			text += Strings.EV_CHARGES % amount
@@ -601,6 +622,7 @@ func _show_event(i: int) -> void:
 		CardDef.Kind.STRIKE, CardDef.Kind.PIERCE, CardDef.Kind.DRAIN:
 			text += _attack(e, side, foe, amount, col)
 		CardDef.Kind.MEND:
+			_bust(side).heal(Ui.GOOD)
 			_hp[side] += amount
 			_bars[side].set_value(_hp[side])
 			text += Strings.EV_HEALS % amount if amount > 0 else Strings.EV_HEAL_NONE
@@ -619,6 +641,7 @@ func _attack(e: Dictionary, side: int, foe: int, amount: int, col: Color) -> Str
 	var bar: Vector2 = _centre_of(_bars[foe])
 	var blocked: int = int(e["blocked"])
 	var verb: int = clampi(int(e["kind"]) - CardDef.Kind.STRIKE, 0, Strings.VERBS.size() - 1)
+	_bust(side).attack()
 	var text: String = Strings.EV_HIT % [Strings.VERBS[verb], amount]
 	if blocked > 0:
 		_guard[foe] -= blocked
@@ -630,7 +653,7 @@ func _attack(e: Dictionary, side: int, foe: int, amount: int, col: Color) -> Str
 		_bars[foe].set_value(_hp[foe])
 		_float(bar, "-%d" % amount, col)
 		_pulses.burst(bar, col, clampi(amount * 2, 6, 16))
-		_hit(foe)
+		_hit(foe, amount)
 		if int(e["kind"]) == CardDef.Kind.DRAIN:
 			var healed: int = mini(duel.sides[side].max_hp, _hp[side] + amount) - _hp[side]
 			if healed > 0:
@@ -641,11 +664,13 @@ func _attack(e: Dictionary, side: int, foe: int, amount: int, col: Color) -> Str
 		_float(bar, "0", Ui.MUTED, 48)
 		Sfx.play("tap")
 	else:
+		_bust(foe).block()
 		Sfx.play("guard")
 	return text
 
 
-func _hit(side: int) -> void:
+func _hit(side: int, amount: int) -> void:
+	_bust(side).hit(float(amount) / BIG_HIT)
 	if side == 0:
 		Sfx.play("bad")
 		Sfx.buzz(40)
@@ -660,7 +685,6 @@ func _hit(side: int) -> void:
 	else:
 		Sfx.play("good")
 		Sfx.buzz(15)
-		_portrait.hit()
 
 
 func _float(at: Vector2, text: String, col: Color, font_size: int = 64) -> void:
@@ -690,6 +714,15 @@ func _source(side: int, echo: bool, slot_index: int) -> Control:
 
 func _centre_of(c: Control) -> Vector2:
 	return c.get_global_rect().get_center() - _fx.get_global_rect().position
+
+
+func _bust(side: int) -> CharacterBust:
+	return _avatar if side == 0 else _portrait
+
+
+## The two busts, for tests and screenshots: 0 is you, 1 the rival.
+func bust(side: int) -> CharacterBust:
+	return _bust(side)
 
 
 func _owner(side: int) -> String:
@@ -722,7 +755,8 @@ func _finish_round() -> void:
 		_clash_cards[i].scale = Vector2.ONE
 		_clash_cards[i].glow = 0.0
 		_clash_cards[i].modulate = Color(1, 1, 1, 0.6)
-	_portrait.hurt = 0.0
+	_portrait.reset_pose()
+	_avatar.reset_pose()
 	_busy = false
 	_blocker.visible = false
 	if duel.is_over():
@@ -756,8 +790,15 @@ func _end_duel() -> void:
 	_play.disabled = true
 	_play.text = Strings.CONTINUE_TAP
 	if _won:
-		_portrait.defeated = true
+		_portrait.lose()
+		_avatar.win()
 		_pulses.burst(_centre_of(_portrait), Ui.GOLD, 24, 760.0, 1.1)
+	elif duel.winner == 1:
+		_avatar.lose()
+		_portrait.win()
+	else:
+		_avatar.lose()
+		_portrait.lose()
 	var lines: PackedStringArray = _text.split("\n")
 	_set_callout(lines[lines.size() - 1], Ui.TEXT)
 	_seq = create_tween()

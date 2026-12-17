@@ -156,6 +156,25 @@ const REDUCE_MOTION: String = "Reduce motion"
 const REDUCE_MOTION_SUB: String = "No screen shake, drifting rings or sparks."
 const FAST_REPLAY: String = "Fast replays"
 const FAST_REPLAY_SUB: String = "Rounds play back twice as fast."
+const YOUR_LOOK: String = "Your look"
+const YOUR_LOOK_SUB: String = "Pick the duelist who plays your cards."
+const AVATAR_TITLE: String = "Choose your duelist"
+const AVATAR_LOOKS: String = "Look"
+const AVATAR_COLOURS: String = "Colour"
+const AVATAR_DONE: String = "Done"
+const AVATAR_CONTINUE: String = "To the duel"
+const AVATAR_NAMES: Array[String] = ["Wanderer", "Tinker", "Bard", "Squire", "Wisp", "Masked"]
+const AVATAR_BLURBS: Array[String] = [
+	"Deep hood, a staff with a ring.",
+	"Goggles up, tuning fork ready.",
+	"Feathered cap and a hand bell.",
+	"Open helm and a round buckler.",
+	"A flame for a head, an orb at hand.",
+	"A painted mask and a folding fan.",
+]
+const COLOUR_NAMES: Array[String] = ["Sea", "Sky", "Violet", "Rose", "Amber", "Gold", "Moss", "Silver"]
+const A11Y_AVATAR: String = "%s, %s"
+const A11Y_YOUR_BUST: String = "You: %s"
 const REPLAY_TUTORIAL: String = "Replay first duel tips"
 const TUTORIAL_RESET: String = "Tips will show in your next duel."
 const CREDITS: String = "Credits"
