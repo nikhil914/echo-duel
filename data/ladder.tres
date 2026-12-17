@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="LadderDef" format=3]
 
-[ext_resource type="Resource" path="res://data/cards.tres" id="1_u6um5"]
-[ext_resource type="Script" path="res://rules/duelist_def.gd" id="2_4cfis"]
-[ext_resource type="Script" path="res://rules/ladder_def.gd" id="3_sw8x3"]
+[ext_resource type="Resource" path="res://data/cards.tres" id="1_4cfis"]
+[ext_resource type="Script" path="res://rules/level_def.gd" id="2_sw8x3"]
+[ext_resource type="Script" path="res://rules/duelist_def.gd" id="3_al0wq"]
+[ext_resource type="Script" path="res://rules/ladder_def.gd" id="4_3xpty"]
 
-[sub_resource type="Resource" id="Resource_al0wq"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_y0ivi"]
+script = ExtResource("3_al0wq")
 id = "pip"
 title = "Pip"
 epithet = "the Apprentice"
@@ -15,8 +16,15 @@ skill = 0.3
 color = Color(0.49803922, 0.78431374, 0.972549, 1)
 reward = "shatter"
 
-[sub_resource type="Resource" id="Resource_3xpty"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_yfw0g"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_y0ivi")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "shatter"
+
+[sub_resource type="Resource" id="Resource_6hp38"]
+script = ExtResource("3_al0wq")
 id = "marrow"
 title = "Marrow"
 epithet = "Hedge Knight"
@@ -25,10 +33,18 @@ deck = PackedStringArray("bastion", "brace", "jab", "jab", "slash", "needle", "s
 style = 1
 skill = 0.45
 color = Color(0.6117647, 0.8117647, 0.47843137, 1)
+look = 1
 reward = "hush"
 
-[sub_resource type="Resource" id="Resource_y0ivi"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_yfuj0"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_6hp38")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "hush"
+
+[sub_resource type="Resource" id="Resource_wtpyf"]
+script = ExtResource("3_al0wq")
 id = "vesper"
 title = "Vesper"
 epithet = "of the Twin Blades"
@@ -36,10 +52,18 @@ hp = 23
 deck = PackedStringArray("jab", "jab", "jab", "slash", "slash", "focus", "needle", "brace")
 skill = 0.4
 color = Color(0.9490196, 0.5411765, 0.627451, 1)
+look = 2
 reward = "leech"
 
-[sub_resource type="Resource" id="Resource_yfw0g"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_qy8xy"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_wtpyf")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "leech"
+
+[sub_resource type="Resource" id="Resource_og4ti"]
+script = ExtResource("3_al0wq")
 id = "oro"
 title = "Oro"
 epithet = "the Patient"
@@ -47,10 +71,18 @@ hp = 24
 deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "mirror", "jab", "patch", "patch")
 style = 2
 color = Color(0.9607843, 0.7607843, 0.41960785, 1)
+look = 3
 reward = "storm"
 
-[sub_resource type="Resource" id="Resource_6hp38"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_se4mc"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_og4ti")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "storm"
+
+[sub_resource type="Resource" id="Resource_hdljh"]
+script = ExtResource("3_al0wq")
 id = "sable"
 title = "Sable"
 epithet = "the Quiet Hand"
@@ -59,10 +91,18 @@ deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "storm
 style = 2
 skill = 0.65
 color = Color(0.7019608, 0.6156863, 0.85882354, 1)
+look = 4
 reward = "surge"
 
-[sub_resource type="Resource" id="Resource_yfuj0"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_r22u5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_hdljh")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "surge"
+
+[sub_resource type="Resource" id="Resource_f554a"]
+script = ExtResource("3_al0wq")
 id = "grist"
 title = "Grist"
 epithet = "Iron Wall"
@@ -71,10 +111,18 @@ deck = PackedStringArray("bastion", "bastion", "brace", "siphon", "siphon", "lee
 style = 1
 skill = 0.7
 color = Color(0.6313726, 0.65882355, 0.72156864, 1)
+look = 5
 reward = "bulwark"
 
-[sub_resource type="Resource" id="Resource_wtpyf"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_ii1gf"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_f554a")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "bulwark"
+
+[sub_resource type="Resource" id="Resource_n284q"]
+script = ExtResource("3_al0wq")
 id = "ember"
 title = "Ember"
 epithet = "Queen of Cinders"
@@ -82,10 +130,18 @@ hp = 28
 deck = PackedStringArray("wildfire", "slash", "jab", "jab", "jab", "mirror", "patch", "patch")
 skill = 0.8
 color = Color(1, 0.5411765, 0.3137255, 1)
+look = 6
 reward = "wildfire"
 
-[sub_resource type="Resource" id="Resource_qy8xy"]
-script = ExtResource("2_4cfis")
+[sub_resource type="Resource" id="Resource_piemf"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_n284q")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "wildfire"
+
+[sub_resource type="Resource" id="Resource_cgsll"]
+script = ExtResource("3_al0wq")
 id = "last_echo"
 title = "The Last Echo"
 epithet = "Keeper of Rounds"
@@ -93,9 +149,1791 @@ deck = PackedStringArray("storm", "slow_fuse", "surge", "hush", "shatter", "mirr
 style = 2
 skill = 0.9
 color = Color(0.8784314, 0.8784314, 1, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_4ypt1"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_cgsll")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7vocb"]
+script = ExtResource("3_al0wq")
+id = "wren"
+title = "Wren"
+epithet = "the Understudy"
+hp = 28
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "patch", "surge", "needle", "storm")
+style = 2
+skill = 0.75
+color = Color(0.5626001, 0.56667393, 0.97, 1)
+
+[sub_resource type="Resource" id="Resource_8gve8"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_7vocb")
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5me6i"]
+script = ExtResource("3_al0wq")
+id = "hollow_bell"
+title = "Hollow Bell"
+epithet = "Warden of the Hall"
+hp = 29
+deck = PackedStringArray("bastion", "brace", "mirror", "slash", "siphon", "leech", "storm", "shatter")
+style = 1
+skill = 0.86
+color = Color(0.56745005, 0.485, 0.97, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_8iiwv"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_5me6i")
+boss = true
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "mirror"
+
+[sub_resource type="Resource" id="Resource_yqnsp"]
+script = ExtResource("3_al0wq")
+id = "tallow"
+title = "Tallow"
+epithet = "the Wick Trimmer"
+hp = 27
+deck = PackedStringArray("jab", "jab", "jab", "slash", "slash", "focus", "brace", "patch")
+skill = 0.595
+color = Color(0.97, 0.5626001, 0.648154, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_4qaf1"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_yqnsp")
+chapter = 1
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4ao23"]
+script = ExtResource("3_al0wq")
+id = "brine"
+title = "Brine"
+epithet = "Dockhand"
+hp = 22
+deck = PackedStringArray("bastion", "brace", "mirror", "jab", "slash", "siphon", "leech", "needle")
+style = 1
+skill = 0.62
+color = Color(0.97, 0.5626001, 0.5748219, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_h77p6"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_4ao23")
+chapter = 1
+rival_opening = PackedStringArray("bastion")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yeuug"]
+script = ExtResource("3_al0wq")
+id = "moth"
+title = "Moth"
+epithet = "of the Lamps"
+hp = 21
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "jab", "patch", "surge", "needle")
+style = 2
+skill = 0.645
+color = Color(0.97, 0.62371004, 0.5626001, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_8pvb2"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_yeuug")
+chapter = 1
+rival_opening = PackedStringArray("mirror")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iaej2"]
+script = ExtResource("3_al0wq")
+id = "corra"
+title = "Corra"
+epithet = "Rope Runner"
+hp = 26
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "jab", "brace", "patch")
+skill = 0.67
+color = Color(0.97, 0.69704205, 0.5626001, 1)
+
+[sub_resource type="Resource" id="Resource_w84us"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_iaej2")
+chapter = 1
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jiaiv"]
+script = ExtResource("3_al0wq")
+id = "quill"
+title = "Quill"
+epithet = "Harbor Clerk"
+hp = 26
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "brace", "slash", "silence")
+style = 2
+skill = 0.695
+color = Color(0.97, 0.770374, 0.5626001, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_774o4"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_jiaiv")
+chapter = 1
+rival_opening = PackedStringArray("brace")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_asb0t"]
+script = ExtResource("3_al0wq")
+id = "gannet"
+title = "Gannet"
+epithet = "Gull Caller"
+hp = 22
+deck = PackedStringArray("wildfire", "slash", "jab", "jab", "focus", "brace", "patch", "patch")
+skill = 0.72
+color = Color(0.97, 0.843706, 0.5626001, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_lthcf"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_asb0t")
+chapter = 1
+rival_opening = PackedStringArray("brace")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8ny1d"]
+script = ExtResource("3_al0wq")
+id = "ferro"
+title = "Ferro"
+epithet = "Chain Keeper"
+hp = 27
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "needle", "storm", "siphon")
+style = 1
+skill = 0.745
+color = Color(0.97, 0.917038, 0.5626001, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_r6ptm"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_8ny1d")
+chapter = 1
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fftf0"]
+script = ExtResource("3_al0wq")
+id = "lumen"
+title = "Lumen"
+epithet = "Night Ferryman"
+hp = 22
+deck = PackedStringArray("storm", "surge", "slow_fuse", "slow_fuse", "mirror", "bastion", "patch", "hush")
+style = 2
+skill = 0.77
+color = Color(0.9496301, 0.97, 0.5626001, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_11g1r"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_fftf0")
+chapter = 1
+rival_opening = PackedStringArray("bastion")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b0pq8"]
+script = ExtResource("3_al0wq")
+id = "kestrel"
+title = "Kestrel"
+epithet = "Tide Scout"
+hp = 21
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "brace", "patch", "wildfire")
+skill = 0.795
+color = Color(0.876298, 0.97, 0.5626001, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_upk0x"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_b0pq8")
+chapter = 1
+rival_opening = PackedStringArray("brace")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ep3ie"]
+script = ExtResource("3_al0wq")
+id = "harrow"
+title = "Harrow"
+epithet = "Lantern Admiral"
+hp = 25
+deck = PackedStringArray("storm", "surge", "slow_fuse", "slow_fuse", "mirror", "bastion", "patch", "hush")
+style = 2
+skill = 0.875
+color = Color(0.77115005, 0.97, 0.485, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_70v5n"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_ep3ie")
+chapter = 1
+boss = true
+rival_opening = PackedStringArray("bastion")
+player_opening = PackedStringArray()
+reward = "bastion"
+
+[sub_resource type="Resource" id="Resource_e5v1n"]
+script = ExtResource("3_al0wq")
+id = "pell"
+title = "Pell"
+epithet = "Fruit Thief"
+hp = 20
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "brace", "patch", "wildfire")
+skill = 0.64
+color = Color(0.90074205, 0.97, 0.5626001, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_btyy3"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_e5v1n")
+chapter = 2
+rival_opening = PackedStringArray("brace")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l8hxt"]
+script = ExtResource("3_al0wq")
+id = "sorrel"
+title = "Sorrel"
+epithet = "the Grafter"
+hp = 27
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "patch", "needle", "storm")
+style = 1
+skill = 0.665
+color = Color(0.82741004, 0.97, 0.5626001, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_l6wag"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_l8hxt")
+chapter = 2
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ujpnm"]
+script = ExtResource("3_al0wq")
+id = "vitri"
+title = "Vitri"
+epithet = "Glassblower"
+hp = 26
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "patch", "surge", "needle", "storm")
+style = 2
+skill = 0.69
+color = Color(0.75407803, 0.97, 0.5626001, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_bp2lt"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_ujpnm")
+chapter = 2
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7wfl2"]
+script = ExtResource("3_al0wq")
+id = "bram"
+title = "Bram"
+epithet = "Thornward"
+hp = 21
+deck = PackedStringArray("bastion", "brace", "mirror", "slash", "siphon", "leech", "needle", "storm")
+style = 1
+skill = 0.715
+color = Color(0.680746, 0.97, 0.5626001, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_s07bv"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_7wfl2")
+chapter = 2
+rival_opening = PackedStringArray("bastion")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1jrcs"]
+script = ExtResource("3_al0wq")
+id = "alder"
+title = "Alder"
+epithet = "the Pruner"
+hp = 31
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "brace", "patch", "shatter")
+skill = 0.74
+color = Color(0.60741407, 0.97, 0.5626001, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_jqt2p"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_1jrcs")
+chapter = 2
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ko7md"]
+script = ExtResource("3_al0wq")
+id = "kiln"
+title = "Kiln"
+epithet = "Ember Child"
+hp = 23
+deck = PackedStringArray("wildfire", "slash", "jab", "focus", "brace", "patch", "patch", "wildfire")
+skill = 0.765
+color = Color(0.5626001, 0.97, 0.591118, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_m1hou"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_ko7md")
+chapter = 2
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cp0w8"]
+script = ExtResource("3_al0wq")
+id = "dew"
+title = "Dew"
+epithet = "Morning Picker"
+hp = 24
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "brace", "slash", "silence")
+style = 2
+skill = 0.79
+color = Color(0.5626001, 0.97, 0.66445005, 1)
+
+[sub_resource type="Resource" id="Resource_rdt8a"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_cp0w8")
+chapter = 2
+rival_opening = PackedStringArray("brace")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xnxip"]
+script = ExtResource("3_al0wq")
+id = "hask"
+title = "Hask"
+epithet = "Husk Knight"
+hp = 28
+deck = PackedStringArray("bastion", "brace", "mirror", "slash", "siphon", "leech", "storm", "shatter")
+style = 1
+skill = 0.815
+color = Color(0.5626001, 0.97, 0.73778206, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_rnpad"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_xnxip")
+chapter = 2
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_577bb"]
+script = ExtResource("3_al0wq")
+id = "opal"
+title = "Opal"
+epithet = "Lens Maker"
+hp = 24
+deck = PackedStringArray("storm", "surge", "slow_fuse", "mirror", "bastion", "hush", "siphon", "storm")
+style = 2
+skill = 0.84
+color = Color(0.5626001, 0.97, 0.8111141, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_v2wjs"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_577bb")
+chapter = 2
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8qk7c"]
+script = ExtResource("3_al0wq")
+id = "gardener"
+title = "The Gardener"
+epithet = "of Brittle Boughs"
+hp = 28
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion")
+style = 2
+skill = 0.89
+color = Color(0.485, 0.97, 0.86815, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_oupd5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_8qk7c")
+chapter = 2
+boss = true
+max_rounds = 10
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "siphon"
+
+[sub_resource type="Resource" id="Resource_axv21"]
+script = ExtResource("3_al0wq")
+id = "reedling"
+title = "Reedling"
+epithet = "Marsh Guide"
+hp = 27
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "patch", "surge", "needle", "storm")
+style = 2
+skill = 0.685
+color = Color(0.97, 0.770374, 0.5626001, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_wtsdk"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_axv21")
+chapter = 3
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bju3w"]
+script = ExtResource("3_al0wq")
+id = "murk"
+title = "Murk"
+epithet = "the Mire Born"
+hp = 28
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "patch", "needle", "storm")
+style = 1
+skill = 0.71
+color = Color(0.97, 0.843706, 0.5626001, 1)
+
+[sub_resource type="Resource" id="Resource_xtcp5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_bju3w")
+chapter = 3
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5gy7c"]
+script = ExtResource("3_al0wq")
+id = "heron"
+title = "Heron"
+epithet = "Stilt Dancer"
+hp = 25
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "brace", "patch", "shatter")
+skill = 0.735
+color = Color(0.97, 0.917038, 0.5626001, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_k6hji"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_5gy7c")
+chapter = 3
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pioog"]
+script = ExtResource("3_al0wq")
+id = "silt"
+title = "Silt"
+epithet = "Mudlark"
+hp = 20
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "brace", "patch", "wildfire")
+skill = 0.76
+color = Color(0.9496301, 0.97, 0.5626001, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_uhas5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_pioog")
+chapter = 3
+rival_opening = PackedStringArray("brace")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3etqq"]
+script = ExtResource("3_al0wq")
+id = "fen"
+title = "Fen"
+epithet = "Wisp Lighter"
+hp = 32
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "slash", "silence", "bastion")
+style = 2
+skill = 0.785
+color = Color(0.876298, 0.97, 0.5626001, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_g345e"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_3etqq")
+chapter = 3
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rtohv"]
+script = ExtResource("3_al0wq")
+id = "brack"
+title = "Brack"
+epithet = "Salt Miner"
+hp = 28
+deck = PackedStringArray("bastion", "brace", "mirror", "slash", "siphon", "leech", "storm", "shatter")
+style = 1
+skill = 0.81
+color = Color(0.80296606, 0.97, 0.5626001, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_7nvv4"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_rtohv")
+chapter = 3
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_24wc3"]
+script = ExtResource("3_al0wq")
+id = "sedge"
+title = "Sedge"
+epithet = "Basket Weaver"
+hp = 21
+deck = PackedStringArray("storm", "surge", "slow_fuse", "mirror", "bastion", "hush", "siphon", "storm")
+style = 2
+skill = 0.835
+color = Color(0.72963405, 0.97, 0.5626001, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_ybss2"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_24wc3")
+chapter = 3
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o5bgw"]
+script = ExtResource("3_al0wq")
+id = "mallow"
+title = "Mallow"
+epithet = "Bog Brewer"
+hp = 29
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "needle", "storm", "siphon")
+style = 1
+skill = 0.86
+color = Color(0.656302, 0.97, 0.5626001, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_0ds57"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_o5bgw")
+chapter = 3
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ytr0o"]
+script = ExtResource("3_al0wq")
+id = "tern"
+title = "Tern"
+epithet = "Shore Sentinel"
+hp = 27
+deck = PackedStringArray("wildfire", "slash", "jab", "focus", "patch", "patch", "wildfire", "mirror")
+skill = 0.885
+color = Color(0.5829701, 0.97, 0.5626001, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_4p7wx"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_ytr0o")
+chapter = 3
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_072b8"]
+script = ExtResource("3_al0wq")
+id = "old_mire"
+title = "Old Mire"
+epithet = "Queen of the Flats"
+hp = 32
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "storm", "siphon", "shatter")
+style = 1
+skill = 0.905
+color = Color(0.485, 0.97, 0.5480499, 1)
+
+[sub_resource type="Resource" id="Resource_8fbgl"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_072b8")
+chapter = 3
+boss = true
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+reward = "silence"
+
+[sub_resource type="Resource" id="Resource_hbggh"]
+script = ExtResource("3_al0wq")
+id = "tock"
+title = "Tock"
+epithet = "Second Hand"
+hp = 20
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "patch", "wildfire", "mirror")
+skill = 0.73
+color = Color(0.97, 0.5626001, 0.5992661, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_3ygqi"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_hbggh")
+chapter = 4
+rival_opening = PackedStringArray("mirror")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h0rh0"]
+script = ExtResource("3_al0wq")
+id = "rivet"
+title = "Rivet"
+epithet = "Brass Guard"
+hp = 27
+deck = PackedStringArray("bastion", "brace", "mirror", "slash", "siphon", "leech", "storm", "shatter")
+style = 1
+skill = 0.755
+color = Color(0.97, 0.599266, 0.5626001, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_ml274"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_h0rh0")
+chapter = 4
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kgbwv"]
+script = ExtResource("3_al0wq")
+id = "gimbal"
+title = "Gimbal"
+epithet = "Balance Wright"
+hp = 29
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "patch", "surge", "storm", "hush")
+style = 2
+skill = 0.78
+color = Color(0.97, 0.67259806, 0.5626001, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_ui4rb"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_kgbwv")
+chapter = 4
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7bxpn"]
+script = ExtResource("3_al0wq")
+id = "spindle"
+title = "Spindle"
+epithet = "Hour Spinner"
+hp = 21
+deck = PackedStringArray("storm", "surge", "slow_fuse", "slow_fuse", "mirror", "bastion", "patch", "hush")
+style = 2
+skill = 0.805
+color = Color(0.97, 0.7459301, 0.5626001, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_ed4se"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_7bxpn")
+chapter = 4
+rival_opening = PackedStringArray("bastion")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_syogf"]
+script = ExtResource("3_al0wq")
+id = "chime"
+title = "Chime"
+epithet = "Bell Ringer"
+hp = 33
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "patch", "shatter", "mirror")
+skill = 0.83
+color = Color(0.97, 0.819262, 0.5626001, 1)
+
+[sub_resource type="Resource" id="Resource_p52g8"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_syogf")
+chapter = 4
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3xbik"]
+script = ExtResource("3_al0wq")
+id = "latch"
+title = "Latch"
+epithet = "Lock Picker"
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "slash", "silence", "bastion")
+style = 2
+skill = 0.855
+color = Color(0.97, 0.8925941, 0.5626001, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_8v5nc"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_3xbik")
+chapter = 4
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_354ig"]
+script = ExtResource("3_al0wq")
+id = "ratchet"
+title = "Ratchet"
+epithet = "the One Way"
+hp = 20
+deck = PackedStringArray("wildfire", "slash", "jab", "focus", "patch", "patch", "wildfire", "mirror")
+skill = 0.88
+color = Color(0.97, 0.96592605, 0.5626001, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_vlstn"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_354ig")
+chapter = 4
+rival_opening = PackedStringArray("mirror")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q3yj3"]
+script = ExtResource("3_al0wq")
+id = "verge"
+title = "Verge"
+epithet = "Escapement"
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "storm", "siphon", "shatter")
+style = 1
+skill = 0.905
+color = Color(0.90074205, 0.97, 0.5626001, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_kt1qt"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_q3yj3")
+chapter = 4
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q86lc"]
+script = ExtResource("3_al0wq")
+id = "dial"
+title = "Dial"
+epithet = "Face Reader"
+hp = 27
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion")
+style = 2
+skill = 0.93
+color = Color(0.82741004, 0.97, 0.5626001, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_0svdv"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_q86lc")
+chapter = 4
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vror0"]
+script = ExtResource("3_al0wq")
+id = "horologist"
+title = "The Horologist"
+epithet = "Master of Hours"
+hp = 26
+deck = PackedStringArray("storm", "surge", "slow_fuse", "bastion", "hush", "siphon", "storm", "bastion", "needle")
+style = 2
+skill = 0.92
+color = Color(0.71295005, 0.97, 0.485, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_xrsuh"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_vror0")
+chapter = 4
+boss = true
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5wf5x"]
+script = ExtResource("3_al0wq")
+id = "ash"
+title = "Ash"
+epithet = "Dune Strider"
+hp = 27
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "patch", "wildfire", "mirror")
+skill = 0.775
+color = Color(0.97, 0.5626001, 0.8192621, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_v7474"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_5wf5x")
+chapter = 5
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rbnac"]
+script = ExtResource("3_al0wq")
+id = "flint"
+title = "Flint"
+epithet = "Spark Seeker"
+hp = 21
+deck = PackedStringArray("wildfire", "slash", "jab", "jab", "focus", "brace", "patch", "patch")
+skill = 0.8
+color = Color(0.97, 0.5626001, 0.74592996, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_wtwyf"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_rbnac")
+chapter = 5
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8e5pw"]
+script = ExtResource("3_al0wq")
+id = "scoria"
+title = "Scoria"
+epithet = "Rock Hound"
+hp = 21
+deck = PackedStringArray("bastion", "brace", "mirror", "slash", "siphon", "leech", "storm", "shatter")
+style = 1
+skill = 0.825
+color = Color(0.97, 0.5626001, 0.67259806, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_jirsw"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_8e5pw")
+chapter = 5
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e4pfl"]
+script = ExtResource("3_al0wq")
+id = "pyre"
+title = "Pyre"
+epithet = "Ash Monk"
+hp = 28
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "slash", "silence", "bastion")
+style = 2
+skill = 0.85
+color = Color(0.97, 0.5626001, 0.5992661, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_b4yk3"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_e4pfl")
+chapter = 5
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1lrkj"]
+script = ExtResource("3_al0wq")
+id = "char"
+title = "Char"
+epithet = "Coal Runner"
+hp = 23
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "shatter", "mirror", "leech")
+skill = 0.875
+color = Color(0.97, 0.599266, 0.5626001, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_v8q45"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_1lrkj")
+chapter = 5
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2gkh3"]
+script = ExtResource("3_al0wq")
+id = "sirocco"
+title = "Sirocco"
+epithet = "Wind Rider"
+hp = 20
+deck = PackedStringArray("storm", "surge", "slow_fuse", "slow_fuse", "mirror", "bastion", "hush", "siphon")
+style = 2
+skill = 0.9
+color = Color(0.97, 0.67259806, 0.5626001, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_ykt2o"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_2gkh3")
+chapter = 5
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5dr72"]
+script = ExtResource("3_al0wq")
+id = "clinker"
+title = "Clinker"
+epithet = "Slag Knight"
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "storm", "siphon", "shatter")
+style = 1
+skill = 0.925
+color = Color(0.97, 0.7459301, 0.5626001, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_l62rj"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_5dr72")
+chapter = 5
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8g245"]
+script = ExtResource("3_al0wq")
+id = "tinder"
+title = "Tinder"
+epithet = "Fire Starter"
+hp = 20
+deck = PackedStringArray("wildfire", "slash", "jab", "focus", "patch", "patch", "wildfire", "mirror")
+skill = 0.95
+color = Color(0.97, 0.819262, 0.5626001, 1)
+
+[sub_resource type="Resource" id="Resource_pimex"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_8g245")
+chapter = 5
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pm3np"]
+script = ExtResource("3_al0wq")
+id = "mirage"
+title = "Mirage"
+epithet = "Heat Ghost"
+hp = 24
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion")
+style = 2
+skill = 0.975
+color = Color(0.97, 0.8925941, 0.5626001, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_172kt"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_pm3np")
+chapter = 5
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rsn8g"]
+script = ExtResource("3_al0wq")
+id = "kiln_mother"
+title = "Kiln Mother"
+epithet = "Heart of the Waste"
+hp = 26
+deck = PackedStringArray("wildfire", "slash", "jab", "jab", "focus", "brace", "patch", "patch")
+skill = 0.6
+color = Color(0.97, 0.96515006, 0.485, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_kpdf6"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_rsn8g")
+chapter = 5
+boss = true
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jbfxd"]
+script = ExtResource("3_al0wq")
+id = "ripple"
+title = "Ripple"
+epithet = "Shallows Dancer"
+hp = 26
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "shatter", "mirror", "leech")
+skill = 0.82
+color = Color(0.5626001, 0.97, 0.64000607, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_auksl"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_jbfxd")
+chapter = 6
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6gfom"]
+script = ExtResource("3_al0wq")
+id = "halcyon"
+title = "Halcyon"
+epithet = "Kingfisher"
+hp = 33
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "wildfire", "mirror", "siphon")
+skill = 0.845
+color = Color(0.5626001, 0.97, 0.7133381, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_tixt5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_6gfom")
+chapter = 6
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("surge")
+
+[sub_resource type="Resource" id="Resource_4n2ys"]
+script = ExtResource("3_al0wq")
+id = "nacre"
+title = "Nacre"
+epithet = "Shell Diver"
+hp = 34
+deck = PackedStringArray("bastion", "mirror", "slash", "siphon", "storm", "shatter", "bulwark", "slow_fuse", "wildfire")
+style = 1
+skill = 0.87
+color = Color(0.5626001, 0.97, 0.78667015, 1)
+
+[sub_resource type="Resource" id="Resource_jlhvs"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_4n2ys")
+chapter = 6
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("slow_fuse")
+
+[sub_resource type="Resource" id="Resource_744fu"]
+script = ExtResource("3_al0wq")
+id = "lull"
+title = "Lull"
+epithet = "the Calm"
+hp = 28
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "silence", "bastion", "storm")
+style = 2
+skill = 0.895
+color = Color(0.5626001, 0.97, 0.86000204, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_bfnym"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_744fu")
+chapter = 6
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gousk"]
+script = ExtResource("3_al0wq")
+id = "shade"
+title = "Shade"
+epithet = "Reflection"
+hp = 31
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion")
+style = 2
+skill = 0.92
+color = Color(0.5626001, 0.97, 0.93333405, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_e3wih"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_gousk")
+chapter = 6
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("mirror")
+
+[sub_resource type="Resource" id="Resource_rnueu"]
+script = ExtResource("3_al0wq")
+id = "sheen"
+title = "Sheen"
+epithet = "Ice Skater"
+hp = 33
+deck = PackedStringArray("wildfire", "slash", "jab", "focus", "patch", "wildfire", "mirror", "siphon")
+skill = 0.945
+color = Color(0.5626001, 0.93333405, 0.97, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_4srad"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_rnueu")
+chapter = 6
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("surge")
+
+[sub_resource type="Resource" id="Resource_64kqw"]
+script = ExtResource("3_al0wq")
+id = "mere"
+title = "Mere"
+epithet = "Lake Warden"
+hp = 21
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "storm", "siphon", "shatter")
+style = 1
+skill = 0.97
+color = Color(0.5626001, 0.86000204, 0.97, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_848uq"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_64kqw")
+chapter = 6
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_32fmx"]
+script = ExtResource("3_al0wq")
+id = "prism"
+title = "Prism"
+epithet = "Light Bender"
+hp = 25
+deck = PackedStringArray("storm", "surge", "slow_fuse", "bastion", "hush", "siphon", "storm", "bastion", "needle")
+style = 2
+skill = 0.995
+color = Color(0.5626001, 0.78667015, 0.97, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_xabqo"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_32fmx")
+chapter = 6
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("bastion")
+
+[sub_resource type="Resource" id="Resource_636hw"]
+script = ExtResource("3_al0wq")
+id = "wane"
+title = "Wane"
+epithet = "Moon Watcher"
+hp = 38
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "silence", "bastion", "storm", "leech")
+style = 2
+skill = 1.0
+color = Color(0.5626001, 0.71333796, 0.97, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_ve8kg"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_636hw")
+chapter = 6
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("mirror")
+
+[sub_resource type="Resource" id="Resource_wg5o4"]
+script = ExtResource("3_al0wq")
+id = "stillwater"
+title = "Stillwater"
+epithet = "the Unbroken Surface"
+hp = 36
+deck = PackedStringArray("bastion", "mirror", "slash", "siphon", "storm", "shatter", "bulwark", "slow_fuse", "wildfire")
+style = 1
+skill = 0.95
+color = Color(0.485, 0.57715005, 0.97, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_pbse7"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_wg5o4")
+chapter = 6
+boss = true
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("surge")
+
+[sub_resource type="Resource" id="Resource_unush"]
+script = ExtResource("3_al0wq")
+id = "arc"
+title = "Arc"
+epithet = "Spark Page"
+hp = 25
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "shatter", "mirror", "leech")
+skill = 0.865
+color = Color(0.5626001, 0.90889007, 0.97, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_we7vo"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_unush")
+chapter = 7
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mcldn"]
+script = ExtResource("3_al0wq")
+id = "gale"
+title = "Gale"
+epithet = "Wind Herald"
+hp = 20
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "patch", "wildfire", "mirror")
+skill = 0.89
+color = Color(0.5626001, 0.83555806, 0.97, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_rtxqx"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_mcldn")
+chapter = 7
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mr6el"]
+script = ExtResource("3_al0wq")
+id = "nimbus"
+title = "Nimbus"
+epithet = "Cloud Shepherd"
+hp = 20
+deck = PackedStringArray("storm", "surge", "slow_fuse", "mirror", "bastion", "hush", "siphon", "storm")
+style = 2
+skill = 0.915
+color = Color(0.5626001, 0.7622261, 0.97, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_1pjxf"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_mr6el")
+chapter = 7
+player_hp = 24
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j0xmr"]
+script = ExtResource("3_al0wq")
+id = "squall"
+title = "Squall"
+epithet = "Rain Lancer"
+hp = 21
+deck = PackedStringArray("wildfire", "slash", "jab", "jab", "focus", "brace", "patch", "patch")
+skill = 0.94
+color = Color(0.5626001, 0.688894, 0.97, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_u1pes"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_j0xmr")
+chapter = 7
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7djb5"]
+script = ExtResource("3_al0wq")
+id = "cirrus"
+title = "Cirrus"
+epithet = "High Watcher"
+deck = PackedStringArray("bastion", "mirror", "slash", "siphon", "leech", "storm", "shatter", "bulwark", "slow_fuse")
+style = 1
+skill = 0.965
+color = Color(0.5626001, 0.6155621, 0.97, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_7w5jn"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_7djb5")
+chapter = 7
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y20e0"]
+script = ExtResource("3_al0wq")
+id = "bolt"
+title = "Bolt"
+epithet = "Storm Courier"
+hp = 23
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "shatter", "mirror", "leech", "focus")
+skill = 0.99
+color = Color(0.5829701, 0.5626001, 0.97, 1)
+
+[sub_resource type="Resource" id="Resource_fyk1f"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_y20e0")
+chapter = 7
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d327d"]
+script = ExtResource("3_al0wq")
+id = "zephyr"
+title = "Zephyr"
+epithet = "Soft Step"
+hp = 34
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "silence", "bastion", "storm", "leech")
+style = 2
+skill = 1.0
+color = Color(0.656302, 0.5626001, 0.97, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_0330r"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_d327d")
+chapter = 7
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fxw6k"]
+script = ExtResource("3_al0wq")
+id = "torrent"
+title = "Torrent"
+epithet = "Flood Knight"
+hp = 24
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "storm", "siphon", "shatter")
+style = 1
+skill = 1.0
+color = Color(0.729634, 0.5626001, 0.97, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_7gi4e"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_fxw6k")
+chapter = 7
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p7uw0"]
+script = ExtResource("3_al0wq")
+id = "halo"
+title = "Halo"
+epithet = "Storm Eye"
+hp = 23
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion", "surge")
+style = 2
+skill = 1.0
+color = Color(0.80296606, 0.5626001, 0.97, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_cw0d5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_p7uw0")
+chapter = 7
+player_hp = 24
+max_rounds = 12
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_85qdl"]
+script = ExtResource("3_al0wq")
+id = "thunderhead"
+title = "Thunderhead"
+epithet = "Lord of the Spire"
+hp = 28
+deck = PackedStringArray("storm", "surge", "slow_fuse", "slow_fuse", "mirror", "bastion", "patch", "hush")
+style = 2
+skill = 0.965
+color = Color(0.85845, 0.485, 0.97, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_0xu4q"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_85qdl")
+chapter = 7
+boss = true
+player_hp = 24
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jfarf"]
+script = ExtResource("3_al0wq")
+id = "mute"
+title = "Mute"
+epithet = "Archive Ghost"
+hp = 31
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "silence", "bastion", "storm", "leech")
+style = 2
+skill = 0.91
+color = Color(0.5626001, 0.66445005, 0.97, 1)
+
+[sub_resource type="Resource" id="Resource_oy8e5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_jfarf")
+chapter = 8
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7i7gl"]
+script = ExtResource("3_al0wq")
+id = "whisper"
+title = "Whisper"
+epithet = "Page Turner"
+hp = 38
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion", "surge")
+style = 2
+skill = 0.935
+color = Color(0.5626001, 0.5911181, 0.97, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_imri8"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_7i7gl")
+chapter = 8
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("surge")
+
+[sub_resource type="Resource" id="Resource_0lato"]
+script = ExtResource("3_al0wq")
+id = "cipher"
+title = "Cipher"
+epithet = "Code Keeper"
+hp = 28
+deck = PackedStringArray("bastion", "mirror", "slash", "siphon", "leech", "storm", "shatter", "bulwark", "slow_fuse")
+style = 1
+skill = 0.96
+color = Color(0.60741407, 0.5626001, 0.97, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_frd50"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_0lato")
+chapter = 8
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u2kib"]
+script = ExtResource("3_al0wq")
+id = "vellum"
+title = "Vellum"
+epithet = "Scroll Warden"
+hp = 20
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "storm", "siphon", "shatter", "surge")
+style = 1
+skill = 0.985
+color = Color(0.680746, 0.5626001, 0.97, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_anvk1"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_u2kib")
+chapter = 8
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("bastion")
+
+[sub_resource type="Resource" id="Resource_jt0qc"]
+script = ExtResource("3_al0wq")
+id = "hollow"
+title = "Hollow"
+epithet = "Echo Thief"
+hp = 31
+deck = PackedStringArray("needle", "needle", "needle", "focus", "surge", "shatter", "mirror", "leech", "focus")
+skill = 1.0
+color = Color(0.75407815, 0.5626001, 0.97, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_mdqok"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_jt0qc")
+chapter = 8
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_55qks"]
+script = ExtResource("3_al0wq")
+id = "tacit"
+title = "Tacit"
+epithet = "the Unspoken"
+hp = 44
+deck = PackedStringArray("hush", "hush", "needle", "needle", "slow_fuse", "silence", "bastion", "storm", "leech")
+style = 2
+skill = 1.0
+color = Color(0.8274099, 0.5626001, 0.97, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_vlhi4"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_55qks")
+chapter = 8
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("surge")
+
+[sub_resource type="Resource" id="Resource_s60yi"]
+script = ExtResource("3_al0wq")
+id = "warding"
+title = "Warding"
+epithet = "Vault Guard"
+hp = 31
+deck = PackedStringArray("bastion", "mirror", "slash", "siphon", "leech", "storm", "shatter", "bulwark", "slow_fuse")
+style = 1
+skill = 1.0
+color = Color(0.900742, 0.5626001, 0.97, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_obgof"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_s60yi")
+chapter = 8
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w3b5l"]
+script = ExtResource("3_al0wq")
+id = "murmur"
+title = "Murmur"
+epithet = "Lamp Reader"
+hp = 28
+deck = PackedStringArray("storm", "surge", "slow_fuse", "bastion", "siphon", "storm", "bastion", "needle", "silence")
+style = 2
+skill = 1.0
+color = Color(0.97, 0.5626001, 0.9659261, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_lc3i5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_w3b5l")
+chapter = 8
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("bastion")
+
+[sub_resource type="Resource" id="Resource_t8l84"]
+script = ExtResource("3_al0wq")
+id = "rune"
+title = "Rune"
+epithet = "Seal Bearer"
+hp = 26
+deck = PackedStringArray("wildfire", "slash", "focus", "patch", "wildfire", "mirror", "siphon", "surge", "shatter")
+skill = 1.0
+color = Color(0.97, 0.5626001, 0.89259404, 1)
+
+[sub_resource type="Resource" id="Resource_ndcrh"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_t8l84")
+chapter = 8
+hand_size = 3
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_efcg7"]
+script = ExtResource("3_al0wq")
+id = "curator"
+title = "The Curator"
+epithet = "Keeper of Silence"
+hp = 47
+deck = PackedStringArray("hush", "hush", "needle", "slow_fuse", "silence", "bastion", "storm", "leech", "shatter")
+style = 2
+skill = 0.98
+color = Color(0.97, 0.485, 0.79055005, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_jdwf5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_efcg7")
+chapter = 8
+boss = true
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray("surge")
+
+[sub_resource type="Resource" id="Resource_qj7cg"]
+script = ExtResource("3_al0wq")
+id = "pip_2"
+title = "Pip"
+epithet = "the Master"
+hp = 25
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "wildfire", "mirror", "siphon", "needle")
+skill = 0.955
+color = Color(0.49803922, 0.78431374, 0.972549, 1)
+
+[sub_resource type="Resource" id="Resource_77wtc"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_qj7cg")
+chapter = 9
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xksnu"]
+script = ExtResource("3_al0wq")
+id = "marrow_2"
+title = "Marrow"
+epithet = "Knight Errant"
+hp = 24
+deck = PackedStringArray("bastion", "mirror", "slash", "siphon", "leech", "storm", "shatter", "bulwark", "slow_fuse")
+style = 1
+skill = 0.98
+color = Color(0.6117647, 0.8117647, 0.47843137, 1)
+look = 1
+
+[sub_resource type="Resource" id="Resource_kuwo1"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_xksnu")
+chapter = 9
+rival_opening = PackedStringArray("bastion", "mirror")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3xiwr"]
+script = ExtResource("3_al0wq")
+id = "vesper_2"
+title = "Vesper"
+epithet = "of a Thousand Blades"
+hp = 27
+deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "wildfire", "mirror", "siphon", "needle")
+skill = 1.0
+color = Color(0.9490196, 0.5411765, 0.627451, 1)
+look = 2
+
+[sub_resource type="Resource" id="Resource_rhj7u"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_3xiwr")
+chapter = 9
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qkf18"]
+script = ExtResource("3_al0wq")
+id = "oro_2"
+title = "Oro"
+epithet = "the Inevitable"
+hp = 21
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion", "surge")
+style = 2
+skill = 1.0
+color = Color(0.9607843, 0.7607843, 0.41960785, 1)
+look = 3
+
+[sub_resource type="Resource" id="Resource_u1bb8"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_qkf18")
+chapter = 9
+rival_opening = PackedStringArray("bastion", "mirror")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6drgf"]
+script = ExtResource("3_al0wq")
+id = "sable_2"
+title = "Sable"
+epithet = "the Silent Storm"
+hp = 33
+deck = PackedStringArray("hush", "hush", "needle", "slow_fuse", "silence", "bastion", "storm", "leech", "shatter")
+style = 2
+skill = 1.0
+color = Color(0.7019608, 0.6156863, 0.85882354, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_5dynb"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_6drgf")
+chapter = 9
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i3eco"]
+script = ExtResource("3_al0wq")
+id = "grist_2"
+title = "Grist"
+epithet = "Unmoving Mountain"
+hp = 25
+deck = PackedStringArray("leech", "leech", "siphon", "brace", "bastion", "storm", "siphon", "shatter")
+style = 1
+skill = 1.0
+color = Color(0.6313726, 0.65882355, 0.72156864, 1)
+look = 5
+
+[sub_resource type="Resource" id="Resource_u4dt7"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_i3eco")
+chapter = 9
+hand_size = 3
+rival_opening = PackedStringArray("bastion", "brace")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2j35l"]
+script = ExtResource("3_al0wq")
+id = "ember_2"
+title = "Ember"
+epithet = "Queen of the Inferno"
+hp = 25
+deck = PackedStringArray("wildfire", "slash", "focus", "patch", "wildfire", "mirror", "siphon", "surge", "shatter")
+skill = 1.0
+color = Color(1, 0.5411765, 0.3137255, 1)
+look = 6
+
+[sub_resource type="Resource" id="Resource_qh1rc"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_2j35l")
+chapter = 9
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4njb0"]
+script = ExtResource("3_al0wq")
+id = "wren_2"
+title = "Wren"
+epithet = "Leading Role"
+hp = 20
+deck = PackedStringArray("slow_fuse", "slow_fuse", "storm", "mirror", "surge", "storm", "hush", "bastion", "surge")
+style = 2
+skill = 1.0
+color = Color(0.97, 0.7459301, 0.5626001, 1)
+look = 4
+
+[sub_resource type="Resource" id="Resource_amh10"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_4njb0")
+chapter = 9
+rival_opening = PackedStringArray("bastion", "mirror")
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3cl5l"]
+script = ExtResource("3_al0wq")
+id = "hollow_bell_2"
+title = "Hollow Bell"
+epithet = "Tolling Again"
+hp = 25
+deck = PackedStringArray("bastion", "mirror", "slash", "siphon", "storm", "shatter", "bulwark", "slow_fuse", "wildfire")
+style = 1
+skill = 1.0
+color = Color(0.97, 0.819262, 0.5626001, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_lgb2u"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_3cl5l")
+chapter = 9
+hand_size = 5
+rival_opening = PackedStringArray()
+player_opening = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xtshf"]
+script = ExtResource("3_al0wq")
+id = "last_echo_2"
+title = "The Last Echo"
+epithet = "Unbound"
+hp = 29
+deck = PackedStringArray("storm", "surge", "slow_fuse", "bastion", "siphon", "storm", "bastion", "needle", "silence")
+style = 2
+skill = 0.995
+color = Color(0.8784314, 0.8784314, 1, 1)
+look = 7
+
+[sub_resource type="Resource" id="Resource_swgd5"]
+script = ExtResource("2_sw8x3")
+rival = SubResource("Resource_xtshf")
+chapter = 9
+boss = true
+rival_opening = PackedStringArray("bastion", "surge")
+player_opening = PackedStringArray("surge")
 
 [resource]
-script = ExtResource("3_sw8x3")
-book = ExtResource("1_u6um5")
+script = ExtResource("4_3xpty")
+book = ExtResource("1_4cfis")
 player_deck = PackedStringArray("jab", "jab", "slash", "slow_fuse", "slow_fuse", "brace", "brace", "focus", "patch", "needle")
-rivals = Array[ExtResource("2_4cfis")]([SubResource("Resource_al0wq"), SubResource("Resource_3xpty"), SubResource("Resource_y0ivi"), SubResource("Resource_yfw0g"), SubResource("Resource_6hp38"), SubResource("Resource_yfuj0"), SubResource("Resource_wtpyf"), SubResource("Resource_qy8xy")])
+rivals = Array[ExtResource("3_al0wq")]([SubResource("Resource_y0ivi"), SubResource("Resource_6hp38"), SubResource("Resource_wtpyf"), SubResource("Resource_og4ti"), SubResource("Resource_hdljh"), SubResource("Resource_f554a"), SubResource("Resource_n284q"), SubResource("Resource_cgsll")])
+levels = Array[ExtResource("2_sw8x3")]([SubResource("Resource_yfw0g"), SubResource("Resource_yfuj0"), SubResource("Resource_qy8xy"), SubResource("Resource_se4mc"), SubResource("Resource_r22u5"), SubResource("Resource_ii1gf"), SubResource("Resource_piemf"), SubResource("Resource_4ypt1"), SubResource("Resource_8gve8"), SubResource("Resource_8iiwv"), SubResource("Resource_4qaf1"), SubResource("Resource_h77p6"), SubResource("Resource_8pvb2"), SubResource("Resource_w84us"), SubResource("Resource_774o4"), SubResource("Resource_lthcf"), SubResource("Resource_r6ptm"), SubResource("Resource_11g1r"), SubResource("Resource_upk0x"), SubResource("Resource_70v5n"), SubResource("Resource_btyy3"), SubResource("Resource_l6wag"), SubResource("Resource_bp2lt"), SubResource("Resource_s07bv"), SubResource("Resource_jqt2p"), SubResource("Resource_m1hou"), SubResource("Resource_rdt8a"), SubResource("Resource_rnpad"), SubResource("Resource_v2wjs"), SubResource("Resource_oupd5"), SubResource("Resource_wtsdk"), SubResource("Resource_xtcp5"), SubResource("Resource_k6hji"), SubResource("Resource_uhas5"), SubResource("Resource_g345e"), SubResource("Resource_7nvv4"), SubResource("Resource_ybss2"), SubResource("Resource_0ds57"), SubResource("Resource_4p7wx"), SubResource("Resource_8fbgl"), SubResource("Resource_3ygqi"), SubResource("Resource_ml274"), SubResource("Resource_ui4rb"), SubResource("Resource_ed4se"), SubResource("Resource_p52g8"), SubResource("Resource_8v5nc"), SubResource("Resource_vlstn"), SubResource("Resource_kt1qt"), SubResource("Resource_0svdv"), SubResource("Resource_xrsuh"), SubResource("Resource_v7474"), SubResource("Resource_wtwyf"), SubResource("Resource_jirsw"), SubResource("Resource_b4yk3"), SubResource("Resource_v8q45"), SubResource("Resource_ykt2o"), SubResource("Resource_l62rj"), SubResource("Resource_pimex"), SubResource("Resource_172kt"), SubResource("Resource_kpdf6"), SubResource("Resource_auksl"), SubResource("Resource_tixt5"), SubResource("Resource_jlhvs"), SubResource("Resource_bfnym"), SubResource("Resource_e3wih"), SubResource("Resource_4srad"), SubResource("Resource_848uq"), SubResource("Resource_xabqo"), SubResource("Resource_ve8kg"), SubResource("Resource_pbse7"), SubResource("Resource_we7vo"), SubResource("Resource_rtxqx"), SubResource("Resource_1pjxf"), SubResource("Resource_u1pes"), SubResource("Resource_7w5jn"), SubResource("Resource_fyk1f"), SubResource("Resource_0330r"), SubResource("Resource_7gi4e"), SubResource("Resource_cw0d5"), SubResource("Resource_0xu4q"), SubResource("Resource_oy8e5"), SubResource("Resource_imri8"), SubResource("Resource_frd50"), SubResource("Resource_anvk1"), SubResource("Resource_mdqok"), SubResource("Resource_vlhi4"), SubResource("Resource_obgof"), SubResource("Resource_lc3i5"), SubResource("Resource_ndcrh"), SubResource("Resource_jdwf5"), SubResource("Resource_77wtc"), SubResource("Resource_kuwo1"), SubResource("Resource_rhj7u"), SubResource("Resource_u1bb8"), SubResource("Resource_5dynb"), SubResource("Resource_u4dt7"), SubResource("Resource_qh1rc"), SubResource("Resource_amh10"), SubResource("Resource_lgb2u"), SubResource("Resource_swgd5")])

@@ -60,6 +60,24 @@ func _initialize() -> void:
 		func() -> void: _shot("12_settings"),
 		func() -> void: main.show_how_to(),
 		func() -> void: _shot("13_how_to"),
+		func() -> void: _unlock_to(24),
+		func() -> void: main.open_map(),
+		30,
+		func() -> void: _shot("14_chapter_map"),
+		func() -> void: main._turn_chapter(-1),
+		30,
+		func() -> void: _shot("15_chapter_two"),
+		func() -> void: main.show_intro(24),
+		func() -> void: _shot("16_twist_intro"),
+		func() -> void: main.start_game(24),
+		30,
+		func() -> void: _shot("17_twist_duel"),
+		func() -> void: main.show_intro(99),
+		func() -> void: _shot("18_final_rival"),
+		func() -> void: _unlock_to(41),
+		func() -> void: main.start_game(41),
+		30,
+		func() -> void: _shot("19_wide_hand"),
 	]
 
 
@@ -73,6 +91,13 @@ func _open() -> void:
 	var scene: PackedScene = load("res://main.tscn")
 	main = scene.instantiate()
 	root.add_child(main)
+
+
+## Gives stars to every level before `level` so the map opens on its chapter.
+func _unlock_to(level: int) -> void:
+	var save: Node = root.get_node("Save")
+	for i: int in level:
+		save.call("set_stars", i, 1 + (i * 7) % 3)
 
 
 func _game() -> Node:

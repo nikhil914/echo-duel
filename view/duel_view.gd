@@ -20,6 +20,7 @@ const FORECAST_ICON: float = 52.0
 
 var ladder: LadderDef
 var rival: DuelistDef
+var level_def: LevelDef
 var level: int = 0
 var duel: Duel = Duel.new()
 var ai_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -75,9 +76,9 @@ var _fx_tweens: Array[Tween] = []
 func setup(ladder_def: LadderDef, level_index: int, seed_value: int) -> void:
 	ladder = ladder_def
 	level = level_index
-	rival = ladder.rivals[level]
-	var decks: Array[PackedStringArray] = [ladder.deck_for_level(level), rival.deck]
-	duel.setup(ladder.book, PackedStringArray([Strings.YOU, rival.title]), PackedInt32Array([ladder.player_hp, rival.hp]), decks, ladder.hand_size, ladder.max_rounds, seed_value)
+	level_def = ladder.levels[level]
+	rival = level_def.rival
+	duel = ladder.new_duel(level, Strings.YOU, seed_value)
 	ai_rng.seed = seed_value + 1
 
 
@@ -150,7 +151,11 @@ func _ready() -> void:
 		_set_badges(i)
 	_coaching = not bool(Save.get_value("tutorial_done", false))
 	_set_round_label()
-	_set_callout(Strings.OPENING, Ui.TEXT)
+	var twists: Array[int] = level_def.twists()
+	if twists.is_empty():
+		_set_callout(Strings.OPENING, Ui.TEXT)
+	else:
+		_set_callout(TwistInfo.line(level_def, twists[0], ladder.book), Ui.GOLD)
 	_rebuild_hand()
 	_update_forecast()
 	_update_coach()
@@ -204,7 +209,7 @@ func _build_top_bar() -> HBoxContainer:
 func _build_rival_header() -> HBoxContainer:
 	var row: HBoxContainer = Ui.hbox(22)
 	_portrait = RivalPortrait.new()
-	_portrait.setup(rival.color, level)
+	_portrait.setup(rival.color, rival.look)
 	row.add_child(_portrait)
 	var info: VBoxContainer = Ui.vbox(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -360,7 +365,10 @@ func _update_forecast() -> void:
 	Ui.clear(_forecast)
 	var totals: Array[Array] = DuelSummary.echo_forecast(ladder.book, duel.sides[0].echoes)
 	if totals.is_empty():
-		_forecast.add_child(Ui.label(Strings.FORECAST_NONE, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+		# The wrapping label needs the row's width, or it wraps one letter per line.
+		var none: Label = Ui.label(Strings.FORECAST_NONE, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+		none.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_forecast.add_child(none)
 		return
 	var words: PackedStringArray = PackedStringArray()
 	for pair: Array in totals:
@@ -774,11 +782,12 @@ func result_info() -> Dictionary:
 	var info: Dictionary = {
 		"won": _won,
 		"draw": duel.winner == Duel.DRAW,
+		"first_win": _first_win,
 		"rounds": duel.round,
 		"hp": maxi(0, duel.sides[0].hp),
 		"max_hp": duel.sides[0].max_hp,
 		"dealt": 0 if _tally.is_empty() else int(_tally["dealt"][0]),
-		"reward": rival.reward if _first_win else "",
+		"reward": level_def.reward if _first_win else "",
 		"biggest": "",
 		"tip": DuelSummary.tip_for(_tally, rival),
 	}

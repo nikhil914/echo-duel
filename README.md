@@ -13,7 +13,11 @@ still be echoing two rounds from now is the whole game.
 - `rules/` pure game logic (`Duel`, `Side`, card and rival definitions)
 - `view/`, `kit/`, `main.gd` UI
 - `data/` card and ladder resources, written by `tools/make_data.gd`
+- `tools/level_hp.json` per-level rival tuning, written by `tools/tune_levels.gd`
 - `tests/unit/` GUT tests
+
+The campaign has 100 levels in 10 chapters. How they are built, twisted and tuned is
+in `docs/levels.md`.
 
 ## Screenshots
 

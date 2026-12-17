@@ -4,6 +4,7 @@ extends Control
 ## slot gets its own headgear or mask so rivals read apart at a glance. It breathes
 ## and blinks while idle, flinches on hit() and slumps grey once defeated.
 
+const LOOKS: int = 8
 const BLINK_EVERY: Vector2 = Vector2(2.4, 5.0)
 const BREATH_HZ: float = 0.35
 
@@ -47,7 +48,7 @@ func _init() -> void:
 
 func setup(tint: Color, index: int) -> void:
 	color = tint
-	variant = index % 8
+	variant = posmod(index, LOOKS)
 	queue_redraw()
 
 

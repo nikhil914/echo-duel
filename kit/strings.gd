@@ -18,7 +18,7 @@ const STARS_TOTAL: String = "%d of %d stars"
 # Title
 const APP_TITLE: String = "Echo Duel"
 const TAGLINE: String = "Every card you play comes back for three more rounds."
-const CONTINUE_VS: String = "Next: %s"
+const CONTINUE_VS: String = "Next: %d. %s"
 const ALL_BEATEN: String = "Every rival beaten. Chase three stars."
 
 # Ladder
@@ -26,6 +26,29 @@ const LOCKED: String = "Beat %s to unlock"
 const REWARD: String = "Win: %s"
 const REWARD_TAKEN: String = "Won %s"
 const FINAL_RIVAL: String = "Final rival"
+const CHAPTER_BOSS: String = "Chapter boss"
+const CHAPTER: String = "Chapter %d of %d"
+const CHAPTER_NAMES: Array[String] = [
+	"Apprentice Hall", "Lantern Docks", "Glass Orchard", "Salt Marsh", "Clocktower",
+	"Ember Wastes", "Mirror Lake", "Storm Spire", "Hushed Vault", "The Last Hall",
+]
+const PREV_CHAPTER: String = "Previous chapter"
+const NEXT_CHAPTER: String = "Next chapter"
+const NEW_TWIST: String = "New twist: %s"
+const CHAPTER_CLEARED: String = "%s cleared"
+const CHAPTER_OPENS: String = "%s is open"
+
+# Twists, in LevelDef.Twist order
+const TWIST_NAMES: Array[String] = ["Head start", "Short fuse", "Narrow hand", "Wide hand", "Worn", "Kindled"]
+const TWIST_TEXT: Array[String] = [
+	"The rival starts with echoes already on its track.",
+	"Only %d rounds. If no one falls, the bigger health share wins.",
+	"You both hold 3 cards instead of 4.",
+	"You both hold 5 cards instead of 4.",
+	"You start with %d health instead of 30.",
+	"You start with %s already echoing on your track.",
+]
+const TWISTS: String = "Twists"
 
 # Rival intro
 const DUEL: String = "Duel"
