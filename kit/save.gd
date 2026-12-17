@@ -13,6 +13,9 @@ const DEFAULTS: Dictionary = {
 	"reduce_motion": false,
 	"fast_replay": false,
 	"tutorial_done": false,
+	"avatar": 0,
+	"avatar_color": 0,
+	"avatar_chosen": false,
 }
 
 var path: String = PATH

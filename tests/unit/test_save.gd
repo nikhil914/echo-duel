@@ -36,6 +36,9 @@ func test_fresh_save_has_defaults() -> void:
 	assert_false(save.fast_replay())
 	assert_false(save.get_value("tutorial_done"))
 	assert_eq(save.total_stars(), 0)
+	assert_eq(save.get_value("avatar"), 0)
+	assert_eq(save.get_value("avatar_color"), 0)
+	assert_false(save.get_value("avatar_chosen"))
 
 
 func test_values_survive_a_reload() -> void:
