@@ -8,6 +8,9 @@ weaker or stronger echo power, alongside the new card at its play power. Phases
 resolve in order: hush, guard, break, charge, attacks, mend. Planning what will
 still be echoing two rounds from now is the whole game.
 
+After the first win against each rival you pick 1 of 3 cards to keep, and you build a
+deck of 10 to 12 cards from everything you own (`rules/deck_rules.gd`).
+
 ## Layout
 
 - `rules/` pure game logic (`Duel`, `Side`, card and rival definitions)

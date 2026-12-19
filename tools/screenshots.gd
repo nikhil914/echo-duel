@@ -81,6 +81,20 @@ func _initialize() -> void:
 		func() -> void: main.show_avatar(main.show_title, true),
 		30,
 		func() -> void: _shot("20_your_look"),
+		func() -> void: main.show_intro(45),
+		30,
+		func() -> void: _shot("21_reward_choice"),
+		func() -> void: main.start_game(41),
+		30,
+		func() -> void: _game().set("_first_win", true),
+		func() -> void: main._on_finished(true, 3, ""),
+		60,
+		func() -> void: _shot("22_pick_a_card"),
+		func() -> void: main._close_overlay(),
+		func() -> void: _pick_some(),
+		func() -> void: main.show_deck(main.show_title),
+		30,
+		func() -> void: _shot("23_your_deck"),
 	]
 
 
@@ -101,6 +115,14 @@ func _unlock_to(level: int) -> void:
 	var save: Node = root.get_node("Save")
 	for i: int in level:
 		save.call("set_stars", i, 1 + (i * 7) % 3)
+
+
+## Picks the first offered card for a run of won levels, so the deck screen has a collection.
+func _pick_some() -> void:
+	var save: Node = root.get_node("Save")
+	var ladder: LadderDef = main.get("ladder")
+	for i: int in range(2, 30):
+		save.call("pick", ladder, i, DeckRules.offer(ladder, i)[i % 3])
 
 
 func _game() -> Node:
