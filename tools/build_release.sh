@@ -73,7 +73,7 @@ if ! [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ && "${patch:-0}" =~ ^[0-9]+
 fi
 code=$((10#$major * 10000 + 10#$minor * 100 + 10#${patch:-0}))
 
-index=$(awk -F'[][.]' -v want="name=\"$preset\"" '/^\[preset\.[0-9]+\]$/ { i = $3 } $0 == want { print i; exit }' export_presets.cfg)
+index=$(awk -v want="name=\"$preset\"" '/^\[preset\.[0-9]+\]$/ { i = $0; gsub(/[^0-9]/, "", i) } $0 == want { print i; exit }' export_presets.cfg)
 if [ -z "$index" ]; then
   echo "No \"$preset\" preset in export_presets.cfg" >&2
   exit 1
