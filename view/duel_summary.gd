@@ -12,13 +12,14 @@ const ORDER: Array[int] = [
 
 ## Echo power per card kind for the echoes on a track, as [[kind, total], ...] in
 ## ORDER. Kinds with no echo are left out.
-static func echo_forecast(book: CardBook, echoes: PackedStringArray) -> Array[Array]:
+static func echo_forecast(book: CardBook, echoes: PackedStringArray, amplify_bonus: int = -1) -> Array[Array]:
 	var totals: Dictionary = {}
 	for id: String in echoes:
 		var card: CardDef = book.get_card(id)
 		if card == null:
 			continue
-		totals[card.kind] = int(totals.get(card.kind, 0)) + card.echo_power
+		var p: int = card.echo_power if amplify_bonus < 0 else card.play_power + amplify_bonus
+		totals[card.kind] = int(totals.get(card.kind, 0)) + p
 	var out: Array[Array] = []
 	for kind: int in ORDER:
 		if totals.has(kind):

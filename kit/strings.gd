@@ -92,6 +92,7 @@ const OWNER_YOU: String = "Your"
 const OWNER_RIVAL: String = "%s's"
 const ECHO_SUFFIX: String = " echo"
 const EV_HUSHED: String = "%s is hushed"
+const EV_FROZEN: String = "%s is frozen"
 const EV_HUSHES: String = " hushes %d echo"
 const EV_HUSHES_MANY: String = " hushes %d echoes"
 const EV_HUSH_NONE: String = " finds nothing to hush"
@@ -152,6 +153,34 @@ const DECK_BUTTON: String = "Your deck (%d cards)"
 const DECK_COUNT: String = "%d cards (%d to %d)"
 const DECK_NOTE: String = "Pick the cards you duel with, up to %d copies of a card. Shards from duels level a card up to 3, and each level adds 1 to its now or echo power. Rivals level their cards as the ladder climbs too."
 const RIVAL_CARD_LEVEL: String = "Their cards are level %d"
+const POWERS: Array[String] = ["Amplify", "Freeze", "Rewind"]
+const POWER_TEXT: Array[String] = [
+	"This round your echoes fire at their now power.",
+	"This round the rival's echoes don't fire.",
+	"The card you played last comes back to your hand.",
+]
+const POWER_TOP: Array[String] = [
+	"Level 5: each echo also gets +1.",
+	"Level 5: lasts 2 rounds.",
+	"Level 5: also heals 3.",
+]
+const POWER_USED_LINE: Array[String] = [
+	"Amplify! Your echoes fire at full power this round.",
+	"Freeze! The rival's echoes are frozen.",
+	"Rewind! Your last card is back in your hand.",
+]
+const POWER_METER: String = "%s %d/%d"
+const POWER_READY: String = "%s ready"
+const POWER_USED: String = "%s used"
+const POWER_A11Y: String = "Echo Power %s. %s"
+const ECHO_POWER: String = "Echo Power"
+const POWER_NOTE: String = "Pick one power for your duels. Each of your echoes that fires fills its meter; when it is full, tap it once in that duel. Level it up with Shards: levels 2 to 4 fill the meter sooner, and level 5 makes the power stronger."
+const POWER_LOCKED: String = "Opens after rival %d"
+const POWER_LEVEL: String = "Lv %d · meter %d"
+const POWER_PICK: String = "Use"
+const POWER_PICKED: String = "In use"
+const POWER_UPGRADE: String = "Level %d: %d Shards"
+const POWER_NONE: String = "None picked. Pick one in Your deck."
 const DECK_HAVE: String = "%d in deck, %d owned"
 const DECK_ADD: String = "Add a %s"
 const DECK_REMOVE: String = "Take out a %s"
