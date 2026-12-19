@@ -102,6 +102,19 @@ func _initialize() -> void:
 		func() -> void: main.start_game(60),
 		30,
 		func() -> void: _shot("25_levelled_hand"),
+		func() -> void: root.get_node("Save").call("add_shards", 250),
+		func() -> void: main.show_deck(main.show_title),
+		30,
+		func() -> void: _shot("26_echo_power_pick"),
+		func() -> void: main.start_game(60),
+		30,
+		func() -> void: _game().duel.meter[0] = 20,
+		func() -> void: _game()._update_power(),
+		10,
+		func() -> void: _shot("27_echo_power_ready"),
+		func() -> void: _game().use_power(),
+		30,
+		func() -> void: _shot("28_echo_power_used"),
 	]
 
 

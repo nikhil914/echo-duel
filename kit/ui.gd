@@ -128,6 +128,10 @@ static func button(text: String, on_press: Callable, min_w: float = 0.0, style: 
 
 static func restyle(b: Button, style: Style) -> void:
 	if style == Style.PRIMARY:
+		for state: String in ["normal", "hover", "pressed", "disabled"]:
+			b.remove_theme_stylebox_override(state)
+		for key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.remove_theme_color_override(key)
 		return
 	var fill: Color = PANEL_HI if style == Style.SECONDARY else Color(0, 0, 0, 0)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
