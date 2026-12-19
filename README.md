@@ -92,6 +92,13 @@ from another; uninstall first.
 To install, copy the APK to the phone and allow **Install unknown apps** for the
 app you open it with (Files, a browser, etc.).
 
+## Google Play
+
+The Play Store bundle, listing text, content answers, graphics and the release
+checklist are in [docs/store/](docs/store/README.md). The bundle comes from the
+**Android Play** preset (Gradle, AAB, target SDK 36) via `tools/build_release.sh`
+or the Release workflow. Privacy policy: https://nikhil914.github.io/echo-duel/privacy/
+
 ## Licenses
 
 See [third_party/LICENSES.md](third_party/LICENSES.md).
