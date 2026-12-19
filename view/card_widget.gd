@@ -126,7 +126,10 @@ func _build_face() -> void:
 	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(art)
 	box.add_child(Ui.gap(6))
-	box.add_child(Ui.tag(CardDef.kind_name(card.kind), 28, col.lightened(0.2), 600))
+	var kind_text: String = CardDef.kind_name(card.kind)
+	if card.level > 1:
+		kind_text = Strings.CARD_KIND_LEVEL % [kind_text, card.level]
+	box.add_child(Ui.tag(kind_text, 28, Ui.ECHO if card.level > 1 else col.lightened(0.2), 600))
 	var powers: HBoxContainer = Ui.hbox(22)
 	powers.alignment = BoxContainer.ALIGNMENT_CENTER
 	powers.add_child(_power(card.play_power, Strings.NOW, Ui.TEXT))

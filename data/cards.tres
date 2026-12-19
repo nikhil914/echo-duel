@@ -158,6 +158,116 @@ kind = 0
 play_power = 2
 text = "Cancel the rival's two newest echoes, once."
 
+[sub_resource type="Resource" id="Resource_ce4jp"]
+script = ExtResource("1_o88wk")
+id = "crescendo"
+title = "Crescendo"
+play_power = 2
+echo_power = 1
+text = "+1 for each other card on your track."
+effect = "crescendo"
+
+[sub_resource type="Resource" id="Resource_ri4xh"]
+script = ExtResource("1_o88wk")
+id = "thrum"
+title = "Thrum"
+kind = 5
+play_power = 3
+echo_power = 1
+text = "A deep note that ignores guard."
+
+[sub_resource type="Resource" id="Resource_f7j2y"]
+script = ExtResource("1_o88wk")
+id = "muffle"
+title = "Muffle"
+kind = 0
+play_power = 1
+echo_power = 1
+text = "Cancel the rival's oldest echo."
+effect = "muffle"
+
+[sub_resource type="Resource" id="Resource_2qwb2"]
+script = ExtResource("1_o88wk")
+id = "undertow"
+title = "Undertow"
+kind = 2
+play_power = 3
+echo_power = 3
+text = "Pulls guard away now and later."
+
+[sub_resource type="Resource" id="Resource_1oc28"]
+script = ExtResource("1_o88wk")
+id = "feedback"
+title = "Feedback"
+kind = 1
+play_power = 3
+echo_power = 1
+text = "Blocks, then hits back for half of what you blocked."
+effect = "feedback"
+
+[sub_resource type="Resource" id="Resource_ivg7r"]
+script = ExtResource("1_o88wk")
+id = "cadence"
+title = "Cadence"
+kind = 6
+play_power = 2
+echo_power = 2
+text = "Steady sips of health."
+
+[sub_resource type="Resource" id="Resource_2t7cd"]
+script = ExtResource("1_o88wk")
+id = "overtone"
+title = "Overtone"
+kind = 7
+play_power = 1
+echo_power = 1
+text = "+1 heal for each different kind on your track."
+effect = "overtone"
+
+[sub_resource type="Resource" id="Resource_qm6m3"]
+script = ExtResource("1_o88wk")
+id = "refrain"
+title = "Refrain"
+kind = 1
+play_power = 2
+echo_power = 2
+text = "The same guard, round after round."
+
+[sub_resource type="Resource" id="Resource_5lwnx"]
+script = ExtResource("1_o88wk")
+id = "resound"
+title = "Resound"
+kind = 3
+play_power = 1
+echo_power = 1
+text = "Your newest echo fires twice this round."
+effect = "resound"
+
+[sub_resource type="Resource" id="Resource_y71ng"]
+script = ExtResource("1_o88wk")
+id = "fortissimo"
+title = "Fortissimo"
+play_power = 8
+recoil = 2
+text = "One huge blow that hurts you too."
+
+[sub_resource type="Resource" id="Resource_nn2hs"]
+script = ExtResource("1_o88wk")
+id = "canon"
+title = "Canon"
+kind = 3
+echo_power = 3
+text = "Nothing now. Charges your attacks in echo."
+
+[sub_resource type="Resource" id="Resource_73f2d"]
+script = ExtResource("1_o88wk")
+id = "coda"
+title = "Coda"
+play_power = 4
+echo_power = 4
+recoil = 1
+text = "Big now and big later. Costs you a little each time."
+
 [resource]
 script = ExtResource("2_wrcav")
-cards = Array[ExtResource("1_o88wk")]([SubResource("Resource_5v256"), SubResource("Resource_oobpe"), SubResource("Resource_nde2j"), SubResource("Resource_peewy"), SubResource("Resource_4njej"), SubResource("Resource_gxvco"), SubResource("Resource_e0r4m"), SubResource("Resource_pajjx"), SubResource("Resource_21vkt"), SubResource("Resource_1ivfq"), SubResource("Resource_qhvf5"), SubResource("Resource_t81jt"), SubResource("Resource_deqij"), SubResource("Resource_i0jt6"), SubResource("Resource_4ihll"), SubResource("Resource_epcd4"), SubResource("Resource_tqu65"), SubResource("Resource_kflmk")])
+cards = Array[ExtResource("1_o88wk")]([SubResource("Resource_5v256"), SubResource("Resource_oobpe"), SubResource("Resource_nde2j"), SubResource("Resource_peewy"), SubResource("Resource_4njej"), SubResource("Resource_gxvco"), SubResource("Resource_e0r4m"), SubResource("Resource_pajjx"), SubResource("Resource_21vkt"), SubResource("Resource_1ivfq"), SubResource("Resource_qhvf5"), SubResource("Resource_t81jt"), SubResource("Resource_deqij"), SubResource("Resource_i0jt6"), SubResource("Resource_4ihll"), SubResource("Resource_epcd4"), SubResource("Resource_tqu65"), SubResource("Resource_kflmk"), SubResource("Resource_ce4jp"), SubResource("Resource_ri4xh"), SubResource("Resource_f7j2y"), SubResource("Resource_2qwb2"), SubResource("Resource_1oc28"), SubResource("Resource_ivg7r"), SubResource("Resource_2t7cd"), SubResource("Resource_qm6m3"), SubResource("Resource_5lwnx"), SubResource("Resource_y71ng"), SubResource("Resource_nn2hs"), SubResource("Resource_73f2d")])

@@ -55,9 +55,37 @@ func player_deck_for(level: int) -> PackedStringArray:
 
 
 ## A duel set up for a level, opening echoes included. Side 0 is the player.
-func new_duel(level: int, player_name: String, seed_value: int) -> Duel:
+## The deck the levels are tuned with: what a player who never edits their deck holds by this
+## level (each first win's first offered card, pushing out the oldest card of its kind once the
+## deck is full),
+## at the card level a player is expected to have by then.
+func reference_deck(level: int) -> PackedStringArray:
+	var deck: PackedStringArray = player_deck.duplicate()
+	var owned: PackedStringArray = player_deck.duplicate()
+	for i: int in mini(level, levels.size()):
+		var id: String = DeckRules.offer(self, i)[0]
+		owned.append(id)
+		DeckRules.auto_add(deck, owned, id, book)
+	var lvl: int = CardLevels.expected(level)
+	var out: PackedStringArray = PackedStringArray()
+	for id: String in deck:
+		out.append(CardLevels.tag(id, lvl))
+	return out
+
+
+## A rival's deck at the card level rivals have reached by this level.
+func rival_deck(level: int) -> PackedStringArray:
+	var lvl: int = CardLevels.expected(level)
+	var out: PackedStringArray = PackedStringArray()
+	for id: String in levels[level].rival.deck:
+		out.append(CardLevels.tag(id, lvl))
+	return out
+
+
+## Pass the player's chosen deck, or leave it empty for the deck the levels were tuned with.
+func new_duel(level: int, player_name: String, seed_value: int, deck: PackedStringArray = PackedStringArray()) -> Duel:
 	var lv: LevelDef = levels[level]
-	var decks: Array[PackedStringArray] = [player_deck_for(level), lv.rival.deck]
+	var decks: Array[PackedStringArray] = [deck if not deck.is_empty() else reference_deck(level), rival_deck(level)]
 	var duel: Duel = Duel.new()
 	duel.setup(book, PackedStringArray([player_name, lv.rival.title]), PackedInt32Array([lv.player_hp, lv.rival.hp]), decks, lv.hand_size, lv.max_rounds, seed_value)
 	duel.sides[0].echoes = lv.player_opening.duplicate()

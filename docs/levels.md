@@ -88,3 +88,39 @@ rebuild the data.
   tries.
 - `tests/unit/test_save.gd`: an old save with stars on the 8 original rivals opens
   level 9.
+
+## Decks and tuning
+
+Levels were tuned with the old growing deck (`LadderDef.player_deck_for`), which the tests and
+tuner still use. Players now duel with their own 10 to 12 card deck. Until a player edits it,
+each picked card goes in and pushes out the oldest card. Planner bot at skill 0.7, 24 duels on
+every 7th level: the old deck won 38% on average, starting deck plus the first two rewards only
+18%, and the newest-card rule 43%. That last rule is the default, so an untouched deck keeps
+pace with the tuning.
+
+## Card levels and the retune
+
+Since 1.4.0 both sides play levelled cards. `LadderDef.reference_deck` is the deck a player who
+never edits it holds by each level, at `CardLevels.expected` (level 1 to rival 20, level 2 to
+rival 50, level 3 after), and rivals play their decks at that same level. Rival health from level
+9 on was retuned against that pairing: mean distance from the target win rate is 0.040, against
+0.029 before, and mean rival health is 26.5 (26.6 before). A player who spends Shards ahead of
+the expected level gets an edge over the curve.
+
+## Echo Powers and tuning
+
+Levels are tuned without Echo Powers, so a power is an edge on top of the curve. Expert bot on
+every 7th level from 9, 12 duels each, using a level 1 power the moment it is ready: no power
+wins 54%, Amplify 62%, Freeze 71%, Rewind 49% (the bot fires Rewind blindly; a player times it).
+The meter fills in time to use the power in about half of all duels.
+
+## New cards (1.6.0)
+
+Chapters 5 to 10 each bring two cards (`MakeData.NEW_CARDS`): the middle rival (slot 5) gives
+the first and the boss the second. From the next chapter on, every other rival swaps one card of
+its deck for one of them. The reference deck now replaces the oldest card of a new card's kind
+(else the oldest card of its role, attack or defence), because replacing the plain oldest card
+left late decks with one or two attacks and made level 64 a 10% wall. Retuned again: mean
+distance from the target is 0.044 and mean rival health 28.7. Nine levels sit easier than their
+target at the health cap (rivals 36, 48, 61, 63, 70, 74, 88, 89 and 99, most of them slow
+"wall" or "leech" rivals with a lower cap); none is harder than its target by more than 0.13.

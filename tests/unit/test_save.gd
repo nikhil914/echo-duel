@@ -29,7 +29,7 @@ func _write(text: String) -> void:
 
 
 func test_fresh_save_has_defaults() -> void:
-	assert_eq(save.data["version"], 2)
+	assert_eq(save.data["version"], save.VERSION)
 	assert_true(save.sound_on())
 	assert_true(save.haptics_on())
 	assert_false(save.reduce_motion())
@@ -71,7 +71,7 @@ func test_values_survive_a_reload() -> void:
 func test_v1_save_with_stars_skips_tips() -> void:
 	_write('{"version": 1, "stars": {"0": 2}, "sound": false}')
 	save.load_data()
-	assert_eq(save.data["version"], 2)
+	assert_eq(save.data["version"], save.VERSION)
 	assert_eq(save.stars(0), 2)
 	assert_false(save.sound_on())
 	assert_true(save.get_value("tutorial_done"))

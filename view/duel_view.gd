@@ -35,6 +35,10 @@ var _won: bool = false
 var _stars: int = 0
 var _text: String = ""
 var _first_win: bool = false
+## Set once the result sheet has paid this duel's Shards.
+var shards_paid: bool = false
+## False for Gauntlet and daily duels, which save no stars and give no first-win card.
+var ladder_duel: bool = true
 var _tally: Dictionary = {}
 var _coaching: bool = false
 var _coach_clock: float = 0.0
@@ -72,6 +76,7 @@ var _coach_label: Label
 var _hand_row: HBoxContainer
 var _hand: Array[CardWidget] = []
 var _play: Button
+var _power_btn: Button
 var _seq: Tween
 var _fx_tweens: Array[Tween] = []
 var _battle: FxLayer
@@ -79,13 +84,18 @@ var _beats: Array[Dictionary] = []
 var _flashes: FxPlan.FlashGate = FxPlan.FlashGate.new()
 
 
-func setup(ladder_def: LadderDef, level_index: int, seed_value: int) -> void:
+func setup(ladder_def: LadderDef, level_index: int, seed_value: int, deck: PackedStringArray = PackedStringArray()) -> void:
 	ladder = ladder_def
 	level = level_index
 	level_def = ladder.levels[level]
 	rival = level_def.rival
-	duel = ladder.new_duel(level, Strings.YOU, seed_value)
+	duel = ladder.new_duel(level, Strings.YOU, seed_value, deck)
 	ai_rng.seed = seed_value + 1
+
+
+## Starts the duel with less health, for a Gauntlet run that carries health over.
+func set_start_hp(hp: int) -> void:
+	duel.sides[0].hp = clampi(hp, 1, duel.sides[0].max_hp)
 
 
 func is_busy() -> bool:
@@ -168,6 +178,7 @@ func _ready() -> void:
 	_rebuild_hand()
 	_update_forecast()
 	_update_coach()
+	_update_power()
 
 
 func _get_minimum_size() -> Vector2:
@@ -257,6 +268,14 @@ func _build_player_row() -> HBoxContainer:
 	var name_row: HBoxContainer = Ui.hbox(18)
 	name_row.add_child(Ui.tag(Strings.YOU, Ui.FONT, Ui.TEXT, 650))
 	name_row.add_child(_build_badges(0))
+	if duel.power[0] != EchoPower.NONE:
+		var gap: Control = Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_row.add_child(gap)
+		_power_btn = Ui.button("", use_power, 0.0, Ui.Style.SECONDARY)
+		_power_btn.custom_minimum_size = Vector2(0, 96)
+		_power_btn.add_theme_font_size_override("font_size", Ui.FONT_CAPTION)
+		name_row.add_child(_power_btn)
 	info.add_child(name_row)
 	_bars[0] = HpBar.new()
 	_bars[0].who = Strings.OWNER_YOU
@@ -382,9 +401,56 @@ func _update_play() -> void:
 		_play.text = Strings.SKIP if _busy and not _ending else Strings.PICK_A_CARD
 
 
+## The Echo Power button: the meter while it fills, the power's name once it is ready.
+func _update_power() -> void:
+	if _power_btn == null:
+		return
+	var kind: int = duel.power[0]
+	var name: String = Strings.POWERS[kind]
+	var need: int = EchoPower.need(duel.power_level[0])
+	if duel.power_used[0]:
+		_power_btn.text = Strings.POWER_USED % name
+		_power_btn.disabled = true
+	elif duel.power_ready(0):
+		_power_btn.text = Strings.POWER_READY % name
+		_power_btn.disabled = _busy
+		Ui.restyle(_power_btn, Ui.Style.PRIMARY)
+	else:
+		_power_btn.text = Strings.POWER_METER % [name, mini(duel.meter[0], need), need]
+		_power_btn.disabled = true
+	_power_btn.accessibility_name = Strings.POWER_A11Y % [name, Strings.POWER_TEXT[kind]]
+
+
+## Uses your Echo Power before you play this round's card.
+func use_power() -> void:
+	if _busy or not duel.power_ready(0):
+		return
+	var kind: int = duel.power[0]
+	if not duel.use_power(0):
+		Sfx.play("bad")
+		_nudge(_power_btn)
+		return
+	Sfx.play("charge")
+	Sfx.buzz(20)
+	_pulses.pulse(_centre_of(_power_btn), Ui.ECHO, 320.0, 0.6, 3, 8.0)
+	Ui.restyle(_power_btn, Ui.Style.SECONDARY)
+	_set_callout(Strings.POWER_USED_LINE[kind], Ui.ECHO)
+	if kind == EchoPower.REWIND:
+		_tracks[0].show_ids(ladder.book, duel.sides[0].echoes)
+		_bars[0].set_value(duel.sides[0].hp)
+		_selected = -1
+		_rebuild_hand()
+	_update_forecast()
+	_update_power()
+	_update_play()
+
+
 func _update_forecast() -> void:
 	Ui.clear(_forecast)
-	var totals: Array[Array] = DuelSummary.echo_forecast(ladder.book, duel.sides[0].echoes)
+	var bonus: int = -1
+	if duel.amplified[0] > 0:
+		bonus = EchoPower.AMPLIFY_BONUS if duel.power_level[0] >= EchoPower.MAX else 0
+	var totals: Array[Array] = DuelSummary.echo_forecast(ladder.book, duel.sides[0].echoes, bonus)
 	if totals.is_empty():
 		# The wrapping label needs the row's width, or it wraps one letter per line.
 		var none: Label = Ui.label(Strings.FORECAST_NONE, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
@@ -477,6 +543,8 @@ func commit() -> void:
 	_tally = DuelSummary.add_round(_tally, _events)
 	_map_slots(before)
 	_round_cards = [mine, theirs]
+	if _power_btn != null:
+		_power_btn.disabled = true
 	_animate_round(played)
 
 
@@ -628,7 +696,10 @@ func _show_event(i: int) -> void:
 		var hushed: EchoSlot = src as EchoSlot
 		if hushed != null:
 			hushed.hushed = true
-		_set_callout(Strings.EV_HUSHED % label, KindStyle.color(CardDef.Kind.HUSH))
+		if e.get("frozen", false):
+			_set_callout(Strings.EV_FROZEN % label, Ui.ECHO)
+		else:
+			_set_callout(Strings.EV_HUSHED % label, KindStyle.color(CardDef.Kind.HUSH))
 		return
 	var amount: int = int(e["amount"])
 	var col: Color = KindStyle.color(card.kind)
@@ -843,6 +914,7 @@ func _finish_round() -> void:
 	_set_callout(Strings.ECHOES_NEXT % echoes if echoes != 1 else Strings.ECHOES_NEXT_ONE, Ui.TEXT)
 	_update_forecast()
 	_update_coach()
+	_update_power()
 
 
 func _end_duel() -> void:
@@ -851,7 +923,7 @@ func _end_duel() -> void:
 	_blocker.visible = true
 	_coach.visible = false
 	_won = duel.winner == 0
-	_first_win = _won and Save.stars(level) == 0
+	_first_win = _won and ladder_duel and Save.stars(level) == 0
 	_stars = ladder.stars_for(duel.sides[0].hp, duel.sides[0].max_hp) if _won else 0
 	_text = _result_text()
 	if _coaching:
@@ -899,6 +971,7 @@ func result_info() -> Dictionary:
 		"won": _won,
 		"draw": duel.winner == Duel.DRAW,
 		"first_win": _first_win,
+		"shards_paid": shards_paid,
 		"rounds": duel.round,
 		"hp": maxi(0, duel.sides[0].hp),
 		"max_hp": duel.sides[0].max_hp,

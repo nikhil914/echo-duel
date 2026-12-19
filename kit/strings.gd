@@ -54,7 +54,7 @@ const TWISTS: String = "Twists"
 const DUEL: String = "Duel"
 const HP: String = "%d HP"
 const RIVAL_DECK: String = "Their deck"
-const YOUR_REWARD: String = "First win gives you"
+const YOUR_REWARD: String = "First win: pick one of these"
 const STYLES: Array[String] = [
 	"Brawler. Hits hard and often.",
 	"Warden. Guards first, strikes later.",
@@ -92,6 +92,7 @@ const OWNER_YOU: String = "Your"
 const OWNER_RIVAL: String = "%s's"
 const ECHO_SUFFIX: String = " echo"
 const EV_HUSHED: String = "%s is hushed"
+const EV_FROZEN: String = "%s is frozen"
 const EV_HUSHES: String = " hushes %d echo"
 const EV_HUSHES_MANY: String = " hushes %d echoes"
 const EV_HUSH_NONE: String = " finds nothing to hush"
@@ -133,6 +134,80 @@ const NEXT_RIVAL: String = "Next rival"
 const RETRY: String = "Retry"
 const TRY_AGAIN: String = "Try again"
 const NEW_CARD: String = "New card for your deck"
+const PICK_CARD: String = "Pick a card to keep"
+const PICK_NOTE: String = "Tap one. If you leave without picking, you keep the first."
+const PICKED: String = "You picked %s"
+const PICKED_DECK: String = "It's in your deck now."
+const PICKED_SWAP: String = "It's in your deck in place of a %s. Change that any time in Your deck."
+const PICKED_COLLECTION: String = "It's in your collection. Add it from Your deck."
+const DECK: String = "Your deck"
+const SHARDS: String = "%d Shards"
+const SHARDS_EARNED: String = "+%d Shards (%d in all). Spend them in Your deck."
+const CARD_LEVEL: String = "Lv %d"
+const CARD_KIND_LEVEL: String = "%s · Lv %d"
+const CARD_POWERS: String = "%d now, %d echo"
+const CARD_UPGRADE: String = "Level %d: %d Shards"
+const CARD_UPGRADE_A11Y: String = "Level %s up to %d for %d Shards: %d now, %d echo"
+const CARD_TOP: String = "Top level"
+const DECK_BUTTON: String = "Your deck (%d cards)"
+const DECK_COUNT: String = "%d cards (%d to %d)"
+const DECK_NOTE: String = "Pick the cards you duel with, up to %d copies of a card. Shards from duels level a card up to 3, and each level adds 1 to its now or echo power. Rivals level their cards as the ladder climbs too."
+const RIVAL_CARD_LEVEL: String = "Their cards are level %d"
+const POWERS: Array[String] = ["Amplify", "Freeze", "Rewind"]
+const POWER_TEXT: Array[String] = [
+	"This round your echoes fire at their now power.",
+	"This round the rival's echoes don't fire.",
+	"The card you played last comes back to your hand.",
+]
+const POWER_TOP: Array[String] = [
+	"Level 5: each echo also gets +1.",
+	"Level 5: lasts 2 rounds.",
+	"Level 5: also heals 3.",
+]
+const POWER_USED_LINE: Array[String] = [
+	"Amplify! Your echoes fire at full power this round.",
+	"Freeze! The rival's echoes are frozen.",
+	"Rewind! Your last card is back in your hand.",
+]
+const POWER_METER: String = "%s %d/%d"
+const POWER_READY: String = "%s ready"
+const POWER_USED: String = "%s used"
+const POWER_A11Y: String = "Echo Power %s. %s"
+const ECHO_POWER: String = "Echo Power"
+const POWER_NOTE: String = "Pick one power for your duels. Each of your echoes that fires fills its meter; when it is full, tap it once in that duel. Level it up with Shards: levels 2 to 4 fill the meter sooner, and level 5 makes the power stronger."
+const POWER_LOCKED: String = "Opens after rival %d"
+const POWER_LEVEL: String = "Lv %d · meter %d"
+const POWER_PICK: String = "Use"
+const POWER_PICKED: String = "In use"
+const POWER_UPGRADE: String = "Level %d: %d Shards"
+const CHALLENGES: String = "Challenges"
+const CHALLENGES_BUTTON: String = "Challenges · %s"
+const DAILY_READY: String = "daily duel ready"
+const DAILY_DONE_SHORT: String = "daily duel won"
+const DAILY_DUEL: String = "Daily duel"
+const DAILY_VS: String = "Rival %d: %s"
+const DAILY_NOTE: String = "A new rival each day. Win for %d Shards and keep your streak going."
+const DAILY_WON: String = "Won today. A new rival comes tomorrow."
+const DAILY_STREAK: String = "Streak: %d days"
+const DAILY_PLAY: String = "Play the daily duel"
+const DAILY_AGAIN: String = "Play it again"
+const GAUNTLET: String = "Gauntlet"
+const GAUNTLET_NOTE: String = "%d rivals you have beaten, one after another, and your health carries over. After each win, take a new card, a card level or %d health, for this run only. %d Shards per win, %d more for clearing it."
+const GAUNTLET_BEST: String = "Best run: %d of %d"
+const GAUNTLET_LOCKED: String = "Opens after rival %d"
+const GAUNTLET_START: String = "Start a run"
+const GAUNTLET_CONTINUE: String = "Duel rival %d of 5"
+const GAUNTLET_STEP: String = "%d of %d beaten · %d HP"
+const GAUNTLET_CLEARED: String = "Gauntlet cleared!"
+const GAUNTLET_OVER: String = "Run over: %d of %d beaten"
+const BOON_HEAD: String = "Take one for this run"
+const BOON_CARD: String = "New card: %s"
+const BOON_LEVEL: String = "Level up: %s"
+const BOON_HEAL: String = "Heal %d"
+const POWER_NONE: String = "None picked. Pick one in Your deck."
+const DECK_HAVE: String = "%d in deck, %d owned"
+const DECK_ADD: String = "Add a %s"
+const DECK_REMOVE: String = "Take out a %s"
 const STAT_ROUNDS: String = "Rounds"
 const STAT_HP: String = "HP left"
 const STAT_DEALT: String = "Damage dealt"

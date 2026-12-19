@@ -18,6 +18,15 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _drained: PackedInt32Array = PackedInt32Array([0, 0])
 
+## Echo Power per side: which one, its level, the meter, and whether it was used. Amplify and
+## Freeze count down the rounds they still last.
+var power: PackedInt32Array = PackedInt32Array([EchoPower.NONE, EchoPower.NONE])
+var power_level: PackedInt32Array = PackedInt32Array([1, 1])
+var meter: PackedInt32Array = PackedInt32Array([0, 0])
+var power_used: Array[bool] = [false, false]
+var amplified: PackedInt32Array = PackedInt32Array([0, 0])
+var frozen: PackedInt32Array = PackedInt32Array([0, 0])
+
 
 func setup(card_book: CardBook, names: PackedStringArray, health: PackedInt32Array, decks: Array[PackedStringArray], hand: int, rounds: int, seed_value: int) -> void:
 	book = card_book
@@ -32,6 +41,42 @@ func setup(card_book: CardBook, names: PackedStringArray, health: PackedInt32Arr
 		sides.append(s)
 
 
+func set_power(side: int, kind: int, level: int) -> void:
+	power[side] = kind
+	power_level[side] = clampi(level, 1, EchoPower.MAX)
+	meter[side] = 0
+	power_used[side] = false
+
+
+func power_ready(side: int) -> bool:
+	return power[side] != EchoPower.NONE and not power_used[side] and meter[side] >= EchoPower.need(power_level[side]) and not is_over()
+
+
+## Uses a side's Echo Power before the round is played. False if it is not ready.
+func use_power(side: int) -> bool:
+	if not power_ready(side):
+		return false
+	var me: Side = sides[side]
+	match power[side]:
+		EchoPower.AMPLIFY:
+			amplified[side] = 1
+		EchoPower.FREEZE:
+			frozen[1 - side] = EchoPower.FREEZE_ROUNDS[1 if power_level[side] >= EchoPower.MAX else 0]
+		EchoPower.REWIND:
+			if me.echoes.is_empty():
+				return false
+			var id: String = me.echoes[0]
+			me.echoes.remove_at(0)
+			var at: int = me.discard.rfind(id)
+			if at >= 0:
+				me.discard.remove_at(at)
+			me.hand.append(id)
+			if power_level[side] >= EchoPower.MAX:
+				me.hp = mini(me.max_hp, me.hp + EchoPower.REWIND_HEAL)
+	power_used[side] = true
+	return true
+
+
 func is_over() -> bool:
 	return winner != ONGOING
 
@@ -40,6 +85,13 @@ func is_over() -> bool:
 func play_round(index_a: int, index_b: int) -> Array[Dictionary]:
 	var played: PackedStringArray = PackedStringArray([sides[0].take_from_hand(index_a), sides[1].take_from_hand(index_b)])
 	var events: Array[Dictionary] = resolve(played)
+	for i: int in 2:
+		if power[i] != EchoPower.NONE and not power_used[i]:
+			for e: Dictionary in events:
+				if int(e["side"]) == i and e["echo"] and not e["cancelled"]:
+					meter[i] += 1
+		amplified[i] = maxi(0, amplified[i] - 1)
+		frozen[i] = maxi(0, frozen[i] - 1)
 	for i: int in 2:
 		sides[i].push_echo(played[i], ECHO_DEPTH)
 		sides[i].guard = 0
@@ -57,9 +109,18 @@ func resolve(played: PackedStringArray) -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
 	for i: int in 2:
 		for id: String in sides[i].echoes:
-			actions.append(_action(i, id, true))
+			var a: Dictionary = _action(i, id, true)
+			if amplified[i] > 0:
+				var card: CardDef = book.get_card(id)
+				a["power"] = card.play_power + (EchoPower.AMPLIFY_BONUS if power_level[i] >= EchoPower.MAX else 0)
+			actions.append(a)
 		actions.append(_action(i, played[i], false))
+	for a: Dictionary in actions:
+		if a["echo"] and frozen[int(a["side"])] > 0:
+			a["cancelled"] = true
+			a["frozen"] = true
 	_apply_hush(actions)
+	_apply_resound(actions)
 	var events: Array[Dictionary] = []
 	for phase: int in [CardDef.Kind.HUSH, CardDef.Kind.GUARD, CardDef.Kind.BREAK, CardDef.Kind.CHARGE, CardDef.Kind.STRIKE, CardDef.Kind.MEND]:
 		for a: Dictionary in actions:
@@ -70,7 +131,59 @@ func resolve(played: PackedStringArray) -> Array[Dictionary]:
 			events.append(a)
 		if phase == CardDef.Kind.STRIKE:
 			_apply_drain()
+			events.append_array(_apply_feedback(actions))
 	return events
+
+
+## A Resound that fires makes its side's newest other echo fire once more this round.
+func _apply_resound(actions: Array[Dictionary]) -> void:
+	var extra: Array[Dictionary] = []
+	for a: Dictionary in actions:
+		if a["cancelled"] or book.get_card(a["card"]).effect != "resound":
+			continue
+		for b: Dictionary in actions:
+			if b["side"] == a["side"] and b["echo"] and not b["cancelled"] and book.get_card(b["card"]).effect != "resound":
+				var again: Dictionary = b.duplicate()
+				again["echo"] = false
+				again["resound"] = true
+				extra.append(again)
+				break
+	actions.append_array(extra)
+
+
+## A Feedback that fired hits back after the attacks for half the damage its side blocked,
+## once per side however many Feedbacks fired.
+func _apply_feedback(actions: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var done: Array[bool] = [false, false]
+	for a: Dictionary in actions:
+		if a["cancelled"] or book.get_card(a["card"]).effect != "feedback":
+			continue
+		var side: int = int(a["side"])
+		if done[side]:
+			continue
+		done[side] = true
+		var blocked: int = 0
+		for b: Dictionary in actions:
+			if int(b["side"]) != side and not b["cancelled"]:
+				blocked += int(b["blocked"])
+		var hit: int = blocked / 2
+		if hit <= 0:
+			continue
+		sides[1 - side].hp -= hit
+		out.append({
+			"side": side,
+			"card": a["card"],
+			"echo": false,
+			"kind": CardDef.Kind.PIERCE,
+			"power": hit,
+			"amount": hit,
+			"blocked": 0,
+			"recoil": 0,
+			"cancelled": false,
+			"feedback": true,
+		})
+	return out
 
 
 func copy() -> Duel:
@@ -84,17 +197,32 @@ func copy() -> Duel:
 	d.rng.state = rng.state
 	for s: Side in sides:
 		d.sides.append(s.copy())
+	d.power = power.duplicate()
+	d.power_level = power_level.duplicate()
+	d.meter = meter.duplicate()
+	d.power_used = power_used.duplicate()
+	d.amplified = amplified.duplicate()
+	d.frozen = frozen.duplicate()
 	return d
 
 
 func _action(side: int, id: String, echo: bool) -> Dictionary:
 	var card: CardDef = book.get_card(id)
+	var p: int = card.power(echo)
+	match card.effect:
+		"crescendo":
+			p += _others(side, echo).size()
+		"overtone":
+			var kinds: Dictionary = {}
+			for other: String in _others(side, echo):
+				kinds[book.get_card(other).kind] = true
+			p += kinds.size()
 	return {
 		"side": side,
 		"card": id,
 		"echo": echo,
 		"kind": card.kind,
-		"power": card.power(echo),
+		"power": p,
 		"amount": 0,
 		"blocked": 0,
 		"recoil": 0,
@@ -102,13 +230,24 @@ func _action(side: int, id: String, echo: bool) -> Dictionary:
 	}
 
 
-## Each hush cancels that many of the rival's newest echoes that are not hushes.
+## The other cards on a side's track when one of its cards fires: the whole track for the
+## card just played, the rest of it for an echo.
+func _others(side: int, echo: bool) -> PackedStringArray:
+	var track: PackedStringArray = sides[side].echoes
+	return track.slice(1) if echo and not track.is_empty() else track
+
+
+## Each hush cancels that many of the rival's newest echoes that are not hushes. A Muffle
+## starts from the rival's oldest echo instead.
 func _apply_hush(actions: Array[Dictionary]) -> void:
 	for a: Dictionary in actions:
 		if a["kind"] != CardDef.Kind.HUSH:
 			continue
 		var left: int = int(a["power"])
-		for b: Dictionary in actions:
+		var order: Array[Dictionary] = actions.duplicate()
+		if book.get_card(a["card"]).effect == "muffle":
+			order.reverse()
+		for b: Dictionary in order:
 			if left <= 0:
 				break
 			if b["side"] == a["side"] or not b["echo"] or b["cancelled"] or b["kind"] == CardDef.Kind.HUSH:
