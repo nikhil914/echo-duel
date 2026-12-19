@@ -138,3 +138,22 @@ func test_duel_uses_the_chosen_deck() -> void:
 	var all: PackedStringArray = side.hand + side.draw_pile + side.discard
 	assert_eq(all.size(), mine.size())
 	assert_true(all.has("storm"))
+
+
+func test_a_new_card_replaces_one_of_its_own_kind() -> void:
+	var deck: PackedStringArray = ladder.player_deck.duplicate()
+	deck.append_array(PackedStringArray(["storm", "hush"]))
+	var owned: PackedStringArray = deck.duplicate()
+	owned.append("bastion")
+	var out: String = DeckRules.auto_add(deck, owned, "bastion", ladder.book)
+	assert_eq(ladder.book.get_card(out).kind, CardDef.Kind.GUARD, "a guard makes way for a guard")
+	assert_true(deck.has("bastion"))
+
+
+func test_reference_decks_keep_attacks() -> void:
+	for level: int in range(0, ladder.level_count(), 9):
+		var attacks: int = 0
+		for id: String in ladder.reference_deck(level):
+			if ladder.book.get_card(id).is_attack():
+				attacks += 1
+		assert_gte(attacks, 5, "level %d" % level)

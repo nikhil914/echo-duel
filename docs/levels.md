@@ -113,3 +113,14 @@ Levels are tuned without Echo Powers, so a power is an edge on top of the curve.
 every 7th level from 9, 12 duels each, using a level 1 power the moment it is ready: no power
 wins 54%, Amplify 62%, Freeze 71%, Rewind 49% (the bot fires Rewind blindly; a player times it).
 The meter fills in time to use the power in about half of all duels.
+
+## New cards (1.6.0)
+
+Chapters 5 to 10 each bring two cards (`MakeData.NEW_CARDS`): the middle rival (slot 5) gives
+the first and the boss the second. From the next chapter on, every other rival swaps one card of
+its deck for one of them. The reference deck now replaces the oldest card of a new card's kind
+(else the oldest card of its role, attack or defence), because replacing the plain oldest card
+left late decks with one or two attacks and made level 64 a 10% wall. Retuned again: mean
+distance from the target is 0.044 and mean rival health 28.7. Nine levels sit easier than their
+target at the health cap (rivals 36, 48, 61, 63, 70, 74, 88, 89 and 99, most of them slow
+"wall" or "leech" rivals with a lower cap); none is harder than its target by more than 0.13.

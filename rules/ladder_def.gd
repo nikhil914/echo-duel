@@ -56,7 +56,8 @@ func player_deck_for(level: int) -> PackedStringArray:
 
 ## A duel set up for a level, opening echoes included. Side 0 is the player.
 ## The deck the levels are tuned with: what a player who never edits their deck holds by this
-## level (each first win's first offered card, pushing out the oldest once the deck is full),
+## level (each first win's first offered card, pushing out the oldest card of its kind once the
+## deck is full),
 ## at the card level a player is expected to have by then.
 func reference_deck(level: int) -> PackedStringArray:
 	var deck: PackedStringArray = player_deck.duplicate()
@@ -64,7 +65,7 @@ func reference_deck(level: int) -> PackedStringArray:
 	for i: int in mini(level, levels.size()):
 		var id: String = DeckRules.offer(self, i)[0]
 		owned.append(id)
-		DeckRules.auto_add(deck, owned, id)
+		DeckRules.auto_add(deck, owned, id, book)
 	var lvl: int = CardLevels.expected(level)
 	var out: PackedStringArray = PackedStringArray()
 	for id: String in deck:
