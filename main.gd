@@ -797,8 +797,8 @@ func show_deck(back: Callable) -> void:
 	for id: String in order:
 		var row: PanelContainer = _deck_row(id, cards, have)
 		list.add_child(row)
-		if first == null:
-			first = row.get_meta("button", null) as Button
+		if first == null and row.has_meta("button"):
+			first = row.get_meta("button") as Button
 	scroll.add_child(list)
 	box.add_child(scroll)
 	_root.add_child(box)
