@@ -39,6 +39,25 @@ func test_fresh_save_has_defaults() -> void:
 	assert_eq(save.get_value("avatar"), 0)
 	assert_eq(save.get_value("avatar_color"), 0)
 	assert_false(save.get_value("avatar_chosen"))
+	assert_eq(save.battle_speed(), 0)
+	assert_true(save.screen_shake())
+
+
+func test_fast_replays_carry_over_as_fast_speed() -> void:
+	_write('{"version": 2, "stars": {}, "fast_replay": true}')
+	save.load_data()
+	assert_eq(save.battle_speed(), 1)
+
+
+func test_saved_speed_wins_over_old_switch() -> void:
+	_write('{"version": 2, "stars": {}, "fast_replay": true, "battle_speed": 2}')
+	save.load_data()
+	assert_eq(save.battle_speed(), 2)
+
+
+func test_reduce_motion_turns_shake_off() -> void:
+	save.set_value("reduce_motion", true)
+	assert_false(save.screen_shake())
 
 
 func test_values_survive_a_reload() -> void:

@@ -466,7 +466,8 @@ func settings_extras(box: VBoxContainer) -> void:
 	var look_row: Button = _link_row(Strings.YOUR_LOOK, show_avatar.bind(show_settings))
 	look_row.tooltip_text = Strings.YOUR_LOOK_SUB
 	box.add_child(look_row)
-	box.add_child(Ui.toggle_row(Strings.FAST_REPLAY, Strings.FAST_REPLAY_SUB, "fast_replay", false))
+	box.add_child(_speed_row())
+	box.add_child(Ui.toggle_row(Strings.SCREEN_SHAKE, Strings.SCREEN_SHAKE_SUB, "screen_shake", true))
 	var note: Label = Ui.label("", Ui.FONT_CAPTION, Ui.GOOD)
 	var tips: Button = _link_row(Strings.REPLAY_TUTORIAL, func() -> void:
 		Save.set_value("tutorial_done", false)
@@ -474,6 +475,40 @@ func settings_extras(box: VBoxContainer) -> void:
 	box.add_child(tips)
 	note.accessibility_live = DisplayServer.LIVE_POLITE
 	box.add_child(note)
+
+
+## A settings row that steps through Normal, Fast and Instant on each press.
+func _speed_row() -> Button:
+	var b: Button = Ui.button("", func() -> void: pass, 0.0, Ui.Style.QUIET)
+	b.custom_minimum_size = Vector2(0, Ui.BUTTON_H + 30)
+	var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = Ui.SPACE_S
+	row.offset_right = -Ui.SPACE_S
+	var text: VBoxContainer = Ui.vbox(0)
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_child(Ui.label(Strings.BATTLE_SPEED, Ui.FONT, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var sub: Label = Ui.label("", Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	text.add_child(sub)
+	row.add_child(text)
+	var value: Label = Ui.tag("", Ui.FONT, Ui.ECHO, 650)
+	value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(value)
+	for c: Node in row.find_children("*", "Control", true, false):
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(row)
+	var show: Callable = func() -> void:
+		var s: int = FxPlan.saved_speed()
+		value.text = Strings.SPEED_NAMES[s]
+		sub.text = Strings.SPEED_SUBS[s]
+		b.accessibility_name = "%s, %s. %s" % [Strings.BATTLE_SPEED, Strings.SPEED_NAMES[s], Strings.SPEED_SUBS[s]]
+	show.call()
+	b.pressed.connect(func() -> void:
+		Save.set_value("battle_speed", (FxPlan.saved_speed() + 1) % Strings.SPEED_NAMES.size())
+		show.call())
+	return b
 
 
 # --- Your look --------------------------------------------------------------------

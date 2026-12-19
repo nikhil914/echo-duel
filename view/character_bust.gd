@@ -71,6 +71,11 @@ var hurt: float = 0.0:
 	set(v):
 		hurt = v
 		queue_redraw()
+## 0..1: washes the bust white for a hit flash.
+var flash: float = 0.0:
+	set(v):
+		flash = v
+		queue_redraw()
 ## 0..1: a ring of light around the bust in the look's accent colour.
 var glow: float = 0.0:
 	set(v):
@@ -85,6 +90,7 @@ var _time: float = 0.0
 var _blink: float = 0.0
 var _next_blink: float = 1.5
 var _pose: Tween
+var _flash_tween: Tween
 var _ink: Color
 var _skin: Color
 var _dark: Color
@@ -193,6 +199,26 @@ func hit(strength: float = 0.5) -> void:
 	_pose = p
 
 
+## A landed hit: an optional white flash, a freeze for `hold` seconds (hit-stop), then
+## the flinch. The caller decides whether a flash is allowed (see FxPlan.FlashGate).
+func impact(strength: float, hold: float, with_flash: bool) -> void:
+	if with_flash and not Ui.reduce_motion():
+		if _flash_tween != null:
+			_flash_tween.kill()
+		flash = 0.85
+		_flash_tween = create_tween()
+		_flash_tween.tween_interval(maxf(0.04, hold))
+		_flash_tween.tween_property(self, "flash", 0.0, 0.12)
+	if hold <= 0.0 or Ui.reduce_motion() or defeated:
+		hit(strength)
+		return
+	var t: Tween = _start(Mood.HURT)
+	hurt = 0.7
+	shift = -toward * 0.025
+	t.tween_interval(hold)
+	t.tween_callback(hit.bind(strength))
+
+
 ## Raises the shield or the guard hand toward the opponent.
 func block() -> void:
 	if defeated:
@@ -297,6 +323,9 @@ func reset_pose() -> void:
 	prop_turn = 0.0
 	hurt = 0.0
 	glow = 0.0
+	if _flash_tween != null:
+		_flash_tween.kill()
+	flash = 0.0
 	mood = Mood.DOWN if defeated else Mood.NORMAL
 
 
@@ -318,8 +347,8 @@ func _draw() -> void:
 	if defeated or dimmed:
 		var grey: float = base.get_luminance()
 		base = base.lerp(Color(grey, grey, grey), 0.75 if defeated else 0.85).darkened(0.25 if defeated else 0.45)
-	_skin = base.lerp(Ui.BAD, hurt * 0.6)
-	_dark = base.darkened(0.55)
+	_skin = base.lerp(Ui.BAD, hurt * 0.6).lerp(Color.WHITE, flash)
+	_dark = base.darkened(0.55).lerp(Color.WHITE, flash * 0.8)
 	_cloth = _dark.lightened(0.18)
 	_ink = base.darkened(0.82)
 	if framed:
