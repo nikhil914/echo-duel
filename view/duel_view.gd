@@ -19,6 +19,18 @@ const RIVAL_BUST: float = 190.0
 const PLAYER_BUST: float = 150.0
 ## Damage at which a hit staggers a bust as hard as it goes.
 const BIG_HIT: float = 8.0
+## Echo ghosts: size against the bust for the newest echo, minus this much per age step.
+const GHOST_NEW: float = 1.25
+const GHOST_AGE: float = 0.15
+const GHOST_ALPHA: float = 0.75
+## Ghosts are lit up past white so they read as light, not shadow.
+const GHOST_TINT: Color = Color(1.5, 1.35, 2.1)
+const INTRO_SLIDE: float = 0.45
+const INTRO_TIME: float = 1.2
+const FLY_TIME: float = 0.2
+## Freeze before a knockout plays out.
+const KO_HOLD: float = 0.2
+const EMBER: Color = Color("#ff9a3c")
 
 var ladder: LadderDef
 var rival: DuelistDef
@@ -82,6 +94,10 @@ var _fx_tweens: Array[Tween] = []
 var _battle: FxLayer
 var _beats: Array[Dictionary] = []
 var _flashes: FxPlan.FlashGate = FxPlan.FlashGate.new()
+## Event index to its beat, and to the ghost acting it out, for the round being shown.
+var _beat_of: Dictionary = {}
+var _ghosts: Dictionary = {}
+var _intro: Tween
 
 
 func setup(ladder_def: LadderDef, level_index: int, seed_value: int, deck: PackedStringArray = PackedStringArray()) -> void:
@@ -179,6 +195,38 @@ func _ready() -> void:
 	_update_forecast()
 	_update_coach()
 	_update_power()
+	_play_intro.call_deferred()
+
+
+## Both duelists slide in and rings meet between them. Only for show: picking a card
+## cuts it short.
+func _play_intro() -> void:
+	var mode: int = FxPlan.saved_speed()
+	if mode == FxPlan.Speed.INSTANT or _busy or not is_inside_tree():
+		return
+	var speed: float = FxPlan.FAST if mode == FxPlan.Speed.FAST else 1.0
+	_portrait.slide_in(1.0, INTRO_SLIDE * speed)
+	_avatar.slide_in(-1.0, INTRO_SLIDE * speed)
+	_intro = create_tween()
+	_intro.tween_interval(INTRO_SLIDE * 0.8 * speed)
+	_intro.tween_callback(_intro_rings)
+	_intro.tween_interval((INTRO_TIME - INTRO_SLIDE * 0.8) * speed)
+	_intro.tween_callback(func() -> void: _intro = null)
+
+
+func _intro_rings() -> void:
+	var mid: Vector2 = (_centre_of(_clash_cards[0]) + _centre_of(_clash_cards[1])) * 0.5
+	_battle.implode(mid, Ui.ECHO, 300.0, 3, 0.5)
+	_pulses.pulse(mid, rival.color.lerp(Ui.ECHO, 0.5), 320.0, 0.7, 2, 6.0)
+
+
+func _end_intro() -> void:
+	if _intro == null:
+		return
+	_intro.kill()
+	_intro = null
+	_portrait.reset_pose()
+	_avatar.reset_pose()
 
 
 func _get_minimum_size() -> Vector2:
@@ -525,6 +573,7 @@ func select_card(index: int) -> void:
 func commit() -> void:
 	if _busy or duel.is_over():
 		return
+	_end_intro()
 	if _selected < 0:
 		Sfx.play("bad")
 		Sfx.pattern("invalid")
@@ -609,6 +658,7 @@ func _animate_round(played: CardWidget) -> void:
 		_clash_cards[i].modulate = Color.WHITE
 	_clash_cards[0].show_face(_round_cards[0])
 	_clash_cards[0].pop(0.15)
+	_fly_in(played)
 	_clash_cards[1].show_back()
 	_set_callout(Strings.PICKS % rival.title, Ui.MUTED)
 	Sfx.play("coin")
@@ -618,6 +668,8 @@ func _animate_round(played: CardWidget) -> void:
 		return
 	var speed: float = FxPlan.FAST if mode == FxPlan.Speed.FAST else 1.0
 	_beats = FxPlan.build(_events, mode, Ui.reduce_motion())
+	for b: Dictionary in _beats:
+		_beat_of[int(b["event"])] = b
 	_seq = create_tween()
 	_seq.tween_interval(0.2 * speed)
 	_seq.tween_callback(_reveal_rival)
@@ -630,6 +682,18 @@ func _animate_round(played: CardWidget) -> void:
 		_seq.tween_callback(_launch.bind(i, float(b["impact"]) - float(b["start"]))).set_delay(float(b["start"]))
 		_seq.tween_callback(_show_event.bind(i)).set_delay(float(b["impact"]))
 	_seq.tween_callback(_finish_round).set_delay(FxPlan.length(_beats, mode))
+
+
+## Your card flies from the hand to its place in the clash.
+func _fly_in(from: CardWidget) -> void:
+	if Ui.reduce_motion() or from == null or FxPlan.saved_speed() == FxPlan.Speed.INSTANT:
+		return
+	var card: CardWidget = _clash_cards[0]
+	var home: Vector2 = card.position
+	var off: Vector2 = from.get_global_rect().get_center() - card.get_global_rect().get_center()
+	var t: Tween = create_tween()
+	_fx_tweens.append(t)
+	t.tween_property(card, "position", home, FLY_TIME).from(home + off).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Instant speed: no replay, the board jumps to the end of the round.
@@ -657,28 +721,103 @@ func _instant_round() -> void:
 ## that flies at the other side sets off so it lands `travel` seconds later.
 func _launch(i: int, travel: float) -> void:
 	var e: Dictionary = _events[i]
-	if e["cancelled"]:
-		return
 	var side: int = int(e["side"])
 	var foe: int = 1 - side
 	var kind: int = int(e["kind"])
 	var echo: bool = e["echo"]
+	var beat: Dictionary = _beat_of.get(i, {})
+	var ghost: bool = bool(beat.get("ghost", false))
+	if e["cancelled"]:
+		if ghost:
+			_ghost(i, side, false)
+		return
 	var src: Control = _source(side, echo, _slot_of[i])
-	var rings: int = 1 if Ui.reduce_motion() else 2
+	var rings: int = (1 if Ui.reduce_motion() else 2) + (1 if bool(beat.get("resonant", false)) else 0)
 	if src is EchoSlot:
 		(src as EchoSlot).flash()
 		_pulses.pulse(_centre_of(src), Ui.ECHO, 190.0, 0.6, rings + 1, 5.0)
 	elif src is CardWidget:
 		(src as CardWidget).flash()
 		_pulses.pulse(_centre_of(src), KindStyle.color(kind), 260.0, 0.5, rings, 8.0)
+	var actor: CharacterBust = _ghost(i, side, true) if ghost else null
+	if actor == null:
+		actor = _bust(side)
+	var from: Vector2 = _centre_of(actor)
+	var col: Color = KindStyle.color(kind)
 	match kind:
 		CardDef.Kind.STRIKE, CardDef.Kind.PIERCE, CardDef.Kind.DRAIN, CardDef.Kind.BREAK:
-			_bust(side).attack()
-			var from: Vector2 = _centre_of(_bust(side))
-			_battle.shot(from, _centre_of(_bust(foe)), kind, KindStyle.color(kind), travel, echo)
+			actor.attack()
+			var charged: bool = FxPlan.is_attack(kind) and _charge[side] > 0
+			_battle.shot(from, _centre_of(_bust(foe)), kind, col, travel, echo, charged)
+		CardDef.Kind.HUSH:
+			actor.hush()
+			_battle.shot(from, _hush_target(foe), kind, col, travel, echo)
+		CardDef.Kind.CHARGE:
+			actor.cast(col)
+			_battle.spiral(_centre_of(_bust(side)), col, 10, travel + 0.1)
+
+
+## Where a hush flies: the foe's echo it will cut off, or their track when there is none.
+func _hush_target(foe: int) -> Vector2:
+	var q: Array = _hush_queue[foe]
+	if not q.is_empty():
+		var slot: EchoSlot = _tracks[foe].slot(int(q[0]))
+		if slot != null:
+			return _centre_of(slot)
+	return _centre_of(_tracks[foe])
+
+
+## A see-through copy of a duelist that steps out of an echo slot to act the echo out,
+## smaller for older echoes. The ghost of an echo that gets cut off (act false) only
+## half steps out.
+func _ghost(i: int, side: int, act: bool) -> CharacterBust:
+	var slot: EchoSlot = _tracks[side].slot(_slot_of[i])
+	if slot == null:
+		return null
+	var base: CharacterBust = _bust(side)
+	var g: CharacterBust = CharacterBust.new()
+	var look: CharacterLook = base.look.copy()
+	look.accent = Ui.ECHO
+	g.set_look(look)
+	g.glow = 0.7
+	g.framed = false
+	g.alive = false
+	g.toward = base.toward
+	var s: float = base.size.x * (GHOST_NEW - GHOST_AGE * float(_slot_of[i]))
+	g.custom_minimum_size = Vector2(s, s)
+	g.size = g.custom_minimum_size
+	var at: Vector2 = _centre_of(slot) - g.size * 0.5
+	g.position = at
+	g.modulate = Color(GHOST_TINT, 0.0)
+	_fx.add_child(g)
+	_fx.move_child(g, _battle.get_index())
+	_ghosts[i] = g
+	var t: Tween = create_tween().set_parallel(true)
+	_fx_tweens.append(t)
+	t.tween_property(g, "modulate:a", GHOST_ALPHA, 0.1)
+	t.tween_property(g, "position", at + base.toward * (36.0 if act else 14.0), 0.16).set_ease(Tween.EASE_OUT)
+	return g
+
+
+## Who acts an event out: its ghost when it has one, otherwise the duelist.
+func _actor(i: int, side: int) -> CharacterBust:
+	var g: CharacterBust = _ghosts.get(i, null)
+	return g if is_instance_valid(g) else _bust(side)
+
+
+func _fade_ghost(i: int, after: float) -> void:
+	var g: CharacterBust = _ghosts.get(i, null)
+	if not is_instance_valid(g):
+		return
+	var t: Tween = create_tween()
+	_fx_tweens.append(t)
+	t.tween_interval(after)
+	t.tween_property(g, "modulate:a", 0.0, 0.2)
+	t.tween_callback(g.queue_free)
 
 
 func _reveal_rival() -> void:
+	_portrait.cast(KindStyle.color(_round_cards[1].kind))
 	_clash_cards[1].flip_to(_round_cards[1], 0.26)
 	_set_callout(Strings.PLAYS % [rival.title, _round_cards[1].title], KindStyle.color(_round_cards[1].kind).lightened(0.3))
 	Sfx.play("tap")
@@ -696,6 +835,13 @@ func _show_event(i: int) -> void:
 		var hushed: EchoSlot = src as EchoSlot
 		if hushed != null:
 			hushed.hushed = true
+		var cut: Color = Ui.ECHO if e.get("frozen", false) else KindStyle.color(CardDef.Kind.HUSH)
+		var g: CharacterBust = _ghosts.get(i, null)
+		if is_instance_valid(g):
+			_battle.implode(_centre_of(g), cut, g.size.x * 0.6)
+			_fade_ghost(i, 0.0)
+		elif src != null:
+			_battle.implode(_centre_of(src), cut, 90.0)
 		if e.get("frozen", false):
 			_set_callout(Strings.EV_FROZEN % label, Ui.ECHO)
 		else:
@@ -706,13 +852,14 @@ func _show_event(i: int) -> void:
 	var text: String = label
 	match int(e["kind"]):
 		CardDef.Kind.HUSH:
-			_bust(side).cast(col)
 			var q: Array = _hush_queue[foe]
 			for _k: int in amount:
 				if not q.is_empty():
 					var slot: EchoSlot = _tracks[foe].slot(int(q.pop_front()))
 					if slot != null:
 						slot.hushed = true
+						_battle.implode(_centre_of(slot), col, 110.0)
+						_battle.stamp(_centre_of(slot), col)
 			if amount > 0:
 				text += (Strings.EV_HUSHES if amount == 1 else Strings.EV_HUSHES_MANY) % amount
 			else:
@@ -720,7 +867,7 @@ func _show_event(i: int) -> void:
 			_float(_centre_of(_tracks[foe]), Strings.FLOAT_HUSH if amount > 0 else Strings.FLOAT_NO_ECHO, col)
 			Sfx.play("hush")
 		CardDef.Kind.GUARD:
-			_bust(side).block()
+			_actor(i, side).block()
 			_raise_shield(side, amount)
 			_guard[side] += amount
 			_set_badges(side)
@@ -728,24 +875,29 @@ func _show_event(i: int) -> void:
 			_float(_centre_of(_guard_badges[side]), "+%d" % amount, col)
 			Sfx.play("guard")
 		CardDef.Kind.BREAK:
+			var at: Vector2 = _centre_of(_bust(foe))
 			if amount > 0:
+				_battle.shards(at, KindStyle.color(CardDef.Kind.GUARD), clampi(6 + amount * 2, 8, 14), 80.0)
 				_battle.shield_hit(foe, amount, maxi(0, _guard[foe] - amount))
+			else:
+				_battle.burst(at, Ui.MUTED, 0.1)
 			_guard[foe] -= amount
 			_set_badges(foe)
 			text += Strings.EV_BREAKS % amount if amount > 0 else Strings.EV_BREAK_NONE
 			_float(_centre_of(_guard_badges[foe]), "-%d" % amount if amount > 0 else "0", col)
 			Sfx.play("break")
 		CardDef.Kind.CHARGE:
-			_bust(side).cast(col)
 			_charge[side] += amount
 			_set_badges(side)
+			var b: CharacterBust = _bust(side)
+			_battle.aura(side, _centre_of(b), b.size.x * 0.56, col, _charge[side])
 			text += Strings.EV_CHARGES % amount
 			_float(_centre_of(_charge_badges[side]), "+%d" % amount, col)
 			Sfx.play("charge")
 		CardDef.Kind.STRIKE, CardDef.Kind.PIERCE, CardDef.Kind.DRAIN:
 			text += _attack(e, side, foe, amount, col)
 		CardDef.Kind.MEND:
-			_bust(side).heal(Ui.GOOD)
+			_actor(i, side).heal(Ui.GOOD)
 			_battle.motes(_centre_of(_bust(side)), Ui.GOOD, 10 if amount > 0 else 4)
 			_hp[side] += amount
 			_bars[side].set_value(_hp[side])
@@ -757,8 +909,11 @@ func _show_event(i: int) -> void:
 		_hp[side] -= recoil
 		_bars[side].set_value(_hp[side])
 		_float(_centre_of(_bars[side]) + Vector2(220, 30), Strings.FLOAT_RECOIL % recoil, Ui.BAD.lerp(Ui.GOLD, 0.4), 40)
+		_pulses.burst(_centre_of(_bust(side)), EMBER, 10, 320.0)
+		_bust(side).hit(0.15)
 		text += Strings.EV_RECOIL % recoil
 	_set_callout(text, col.lightened(0.3))
+	_fade_ghost(i, 0.3)
 
 
 func _attack(e: Dictionary, side: int, foe: int, amount: int, col: Color) -> String:
@@ -767,7 +922,12 @@ func _attack(e: Dictionary, side: int, foe: int, amount: int, col: Color) -> Str
 	var verb: int = clampi(int(e["kind"]) - CardDef.Kind.STRIKE, 0, Strings.VERBS.size() - 1)
 	var text: String = Strings.EV_HIT % [Strings.VERBS[verb], amount]
 	var target: Vector2 = _centre_of(_bust(foe))
+	var beat: Dictionary = _beat_for(e)
+	var resonant: bool = bool(beat.get("resonant", false))
+	var finale: bool = bool(beat.get("finale", false))
 	if blocked > 0:
+		var deflect: Vector2 = Vector2(90.0 if side == 0 else -90.0, 0.0)
+		_pulses.burst(target + deflect, KindStyle.color(CardDef.Kind.GUARD), 8, 480.0)
 		_battle.shield_hit(foe, blocked, maxi(0, _guard[foe] - blocked))
 		_guard[foe] -= blocked
 		_set_badges(foe)
@@ -777,9 +937,13 @@ func _attack(e: Dictionary, side: int, foe: int, amount: int, col: Color) -> Str
 		_hp[foe] -= amount
 		_bars[foe].set_value(_hp[foe])
 		_float(bar, "-%d" % amount, col)
-		_pulses.burst(bar, col, clampi(amount * 2, 6, 16))
-		_battle.burst(target, col, float(amount) / BIG_HIT)
-		_hit(foe, amount, _hold_of(e))
+		var sparks: int = clampi(amount * 2, 6, 16)
+		if resonant:
+			sparks = ceili(sparks * 1.2)
+			_pulses.pulse(target, col.lerp(Ui.ECHO, 0.5), 240.0, 0.5, 1, 6.0)
+		_pulses.burst(bar, col, sparks)
+		_battle.burst(target, col, float(amount) / BIG_HIT + (0.4 if finale else 0.0))
+		_hit(foe, amount, float(beat.get("hold", 0.0)), 1.0 if finale else 0.85)
 		if int(e["kind"]) == CardDef.Kind.DRAIN:
 			_battle.orbs(target, _centre_of(_bust(side)), clampi(amount / 2, 3, 6), col)
 			var healed: int = mini(duel.sides[side].max_hp, _hp[side] + amount) - _hp[side]
@@ -801,18 +965,18 @@ func _raise_shield(side: int, amount: int) -> void:
 	_battle.shield(side, _centre_of(b), b.size.x * 0.62, KindStyle.color(CardDef.Kind.GUARD), amount)
 
 
-## Hit-stop for an event, as planned for this round (0 when there is no plan).
-func _hold_of(e: Dictionary) -> float:
+## The planned beat of an event this round (empty when there is no plan).
+func _beat_for(e: Dictionary) -> Dictionary:
 	for b: Dictionary in _beats:
 		if _events[int(b["event"])] == e:
-			return float(b["hold"])
-	return 0.0
+			return b
+	return {}
 
 
-func _hit(side: int, amount: int, hold: float = 0.0) -> void:
+func _hit(side: int, amount: int, hold: float = 0.0, flash_amount: float = 0.85) -> void:
 	var strength: float = float(amount) / BIG_HIT
 	var now: float = Time.get_ticks_msec() / 1000.0
-	_bust(side).impact(strength, hold, _flashes.allow(now))
+	_bust(side).impact(strength, hold, _flashes.allow(now), flash_amount)
 	if side == 0:
 		Sfx.play("bad")
 		Sfx.buzz(60 if amount >= 6 else 40)
@@ -903,6 +1067,9 @@ func _finish_round() -> void:
 	_avatar.reset_pose()
 	_battle.clear()
 	_beats.clear()
+	_beat_of.clear()
+	_ghosts.clear()
+	(_clash_cards[0].get_parent() as Container).queue_sort()
 	_busy = false
 	_blocker.visible = false
 	if duel.is_over():
@@ -936,21 +1103,30 @@ func _end_duel() -> void:
 	_round_label.add_theme_color_override("font_color", Ui.GOOD if _won else Ui.BAD)
 	_play.disabled = true
 	_play.text = Strings.CONTINUE_TAP
-	if _won:
-		_portrait.lose()
-		_avatar.win()
-		_pulses.burst(_centre_of(_portrait), Ui.GOLD, 24, 760.0, 1.1)
-	elif duel.winner == 1:
-		_avatar.lose()
-		_portrait.win()
-	else:
-		_avatar.lose()
-		_portrait.lose()
 	var lines: PackedStringArray = _text.split("\n")
 	_set_callout(lines[lines.size() - 1], Ui.TEXT)
+	var knockout: bool = duel.sides[0].is_down() or duel.sides[1].is_down()
 	_seq = create_tween()
+	if knockout and not Ui.reduce_motion():
+		_seq.tween_interval(KO_HOLD)
+	_seq.tween_callback(_closing_poses)
 	_seq.tween_interval(END_PAUSE)
 	_seq.tween_callback(_emit_result)
+
+
+## The winner celebrates; a knocked-out duelist breaks apart into rings.
+func _closing_poses() -> void:
+	for i: int in 2:
+		var b: CharacterBust = _bust(i)
+		if duel.sides[i].is_down():
+			_pulses.pulse(_centre_of(b), b.look.color.lerp(Ui.ECHO, 0.4), b.size.x * 1.1, 1.0, 4, 8.0)
+			_battle.shards(_centre_of(b), b.look.color, 14, b.size.x * 0.3)
+		if duel.winner == i:
+			b.win()
+		else:
+			b.lose()
+	if _won:
+		_pulses.burst(_centre_of(_portrait), Ui.GOLD, 24, 760.0, 1.1)
 
 
 func _result_text() -> String:
