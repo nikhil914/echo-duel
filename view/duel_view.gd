@@ -39,6 +39,8 @@ var _text: String = ""
 var _first_win: bool = false
 ## Set once the result sheet has paid this duel's Shards.
 var shards_paid: bool = false
+## False for Gauntlet and daily duels, which save no stars and give no first-win card.
+var ladder_duel: bool = true
 var _tally: Dictionary = {}
 var _coaching: bool = false
 var _coach_clock: float = 0.0
@@ -88,6 +90,11 @@ func setup(ladder_def: LadderDef, level_index: int, seed_value: int, deck: Packe
 	rival = level_def.rival
 	duel = ladder.new_duel(level, Strings.YOU, seed_value, deck)
 	ai_rng.seed = seed_value + 1
+
+
+## Starts the duel with less health, for a Gauntlet run that carries health over.
+func set_start_hp(hp: int) -> void:
+	duel.sides[0].hp = clampi(hp, 1, duel.sides[0].max_hp)
 
 
 func is_busy() -> bool:
@@ -841,7 +848,7 @@ func _end_duel() -> void:
 	_blocker.visible = true
 	_coach.visible = false
 	_won = duel.winner == 0
-	_first_win = _won and Save.stars(level) == 0
+	_first_win = _won and ladder_duel and Save.stars(level) == 0
 	_stars = ladder.stars_for(duel.sides[0].hp, duel.sides[0].max_hp) if _won else 0
 	_text = _result_text()
 	if _coaching:
