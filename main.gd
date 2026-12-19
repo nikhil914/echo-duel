@@ -37,6 +37,9 @@ func make_game(level: int) -> Control:
 	var view: DuelView = DuelView.new()
 	view.setup(ladder, level, int(Time.get_unix_time_from_system() * 1000.0) % 1000000007, Save.duel_deck(ladder))
 	view.help_requested.connect(show_help)
+	var power: int = Save.power_pick()
+	if power != EchoPower.NONE:
+		view.duel.set_power(0, power, Save.power_level(power))
 	return view
 
 
@@ -334,6 +337,10 @@ func show_intro(level: int) -> void:
 		body.add_child(Ui.label(Strings.YOUR_REWARD, Ui.FONT_SMALL, Ui.MUTED))
 		body.add_child(_card_row(DeckRules.offer(ladder, level), 220.0))
 	body.add_child(Ui.gap(Ui.SPACE_XS))
+	var power: int = Save.power_pick()
+	if power != EchoPower.NONE:
+		body.add_child(Ui.label("%s: %s" % [Strings.ECHO_POWER, Strings.POWERS[power]], Ui.FONT_SMALL, Ui.ECHO))
+		body.add_child(Ui.label(Strings.POWER_TEXT[power], Ui.FONT_CAPTION, Ui.MUTED))
 	body.add_child(Ui.button(Strings.DECK_BUTTON % Save.deck(ladder).size(), show_deck.bind(show_intro.bind(level)), 0.0, Ui.Style.QUIET))
 	scroll.add_child(body)
 	box.add_child(scroll)
@@ -815,6 +822,8 @@ func show_deck(back: Callable) -> void:
 		var cb: CardDef = ladder.book.get_card(b)
 		return DuelSummary.ORDER.find(ca.kind) < DuelSummary.ORDER.find(cb.kind) if ca.kind != cb.kind else ca.title < cb.title)
 	var first: Button = null
+	if EchoPower.is_open(EchoPower.AMPLIFY, Save.rivals_beaten()):
+		list.add_child(_powers_panel())
 	for id: String in order:
 		var row: PanelContainer = _deck_row(id, cards, have)
 		list.add_child(row)
@@ -891,4 +900,55 @@ func _deck_row(id: String, cards: PackedStringArray, have: PackedStringArray) ->
 		panel.set_meta("button", plus)
 	elif not minus.disabled:
 		panel.set_meta("button", minus)
+	return panel
+
+
+## Pick and level the Echo Power you bring into duels.
+func _powers_panel() -> PanelContainer:
+	var panel: PanelContainer = Ui.panel(Ui.PANEL, Ui.RADIUS_S)
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_XS)
+	box.add_child(Ui.tag(Strings.ECHO_POWER, Ui.FONT, Ui.ECHO, 650))
+	var note: Label = Ui.label(Strings.POWER_NOTE, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+	var beaten: int = Save.rivals_beaten()
+	for k: int in EchoPower.COUNT:
+		var kind: int = k
+		var open: bool = EchoPower.is_open(k, beaten)
+		var lvl: int = Save.power_level(k)
+		var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
+		var words: VBoxContainer = Ui.vbox(2)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var head: HBoxContainer = Ui.hbox(Ui.SPACE_XS)
+		head.add_child(Ui.tag(Strings.POWERS[k], Ui.FONT_SMALL, Ui.TEXT if open else Ui.MUTED, 650))
+		if open:
+			head.add_child(Ui.tag(Strings.POWER_LEVEL % [lvl, EchoPower.need(lvl)], Ui.FONT_CAPTION, Ui.ECHO, 600))
+		words.add_child(head)
+		var text: String = Strings.POWER_TEXT[k] if open else Strings.POWER_LOCKED % EchoPower.UNLOCK[k]
+		if open:
+			text += " " + Strings.POWER_TOP[k]
+		var what: Label = Ui.label(text, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.add_child(what)
+		if open and lvl < EchoPower.MAX:
+			var price: int = EchoPower.cost(lvl + 1)
+			var up: Button = Ui.button(Strings.POWER_UPGRADE % [lvl + 1, price], func() -> void:
+				if Save.upgrade_power(kind):
+					Sfx.play("star")
+				show_deck(_deck_back), 0.0, Ui.Style.QUIET)
+			up.disabled = Save.shards() < price
+			up.custom_minimum_size = Vector2(0, 96)
+			up.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			words.add_child(up)
+		row.add_child(words)
+		var in_use: bool = Save.power_pick() == k
+		var pick: Button = Ui.button(Strings.POWER_PICKED if in_use else Strings.POWER_PICK, func() -> void:
+			Save.set_power_pick(kind)
+			Sfx.play("tap")
+			show_deck(_deck_back), 200.0, Ui.Style.PRIMARY if in_use else Ui.Style.SECONDARY)
+		pick.disabled = in_use or not open
+		pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(pick)
+		box.add_child(row)
+	panel.add_child(Ui.margin(box, Ui.SPACE_S))
 	return panel

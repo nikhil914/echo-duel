@@ -5,7 +5,7 @@ extends Node
 signal changed
 
 const PATH: String = "user://save.json"
-const VERSION: int = 4
+const VERSION: int = 5
 const DEFAULTS: Dictionary = {
 	"stars": {},
 	"sound": true,
@@ -22,6 +22,8 @@ const DEFAULTS: Dictionary = {
 	"offer_pending": -1,
 	"shards": 0,
 	"card_levels": {},
+	"power_pick": -1,
+	"power_levels": {},
 }
 
 var path: String = PATH
@@ -62,6 +64,10 @@ static func migrate(old: Dictionary) -> Dictionary:
 		d["deck"] = []
 	if not d.get("card_levels", {}) is Dictionary:
 		d["card_levels"] = {}
+	if not d.get("power_levels", {}) is Dictionary:
+		d["power_levels"] = {}
+	var pp: Variant = d.get("power_pick", -1)
+	d["power_pick"] = int(pp) if (pp is int or pp is float) and int(pp) >= -1 and int(pp) < EchoPower.COUNT else -1
 	var shards: Variant = d.get("shards", 0)
 	d["shards"] = maxi(0, int(shards)) if (shards is int or shards is float) else 0
 	d["version"] = VERSION
@@ -256,3 +262,46 @@ func duel_deck(ladder: LadderDef) -> PackedStringArray:
 	for id: String in deck(ladder):
 		out.append(CardLevels.tag(id, card_level(id)))
 	return out
+
+
+# --- Echo Powers ---
+
+
+func rivals_beaten() -> int:
+	var n: int = 0
+	var all: Dictionary = data.get("stars", {})
+	for v: Variant in all.values():
+		if int(v) > 0:
+			n += 1
+	return n
+
+
+func power_level(kind: int) -> int:
+	var all: Variant = data.get("power_levels", {})
+	return clampi(int((all as Dictionary).get(str(kind), 1)), 1, EchoPower.MAX) if all is Dictionary else 1
+
+
+## The power to bring into duels, or EchoPower.NONE. The first power to open is picked for you.
+func power_pick() -> int:
+	var p: int = int(data.get("power_pick", -1))
+	if p >= 0 and EchoPower.is_open(p, rivals_beaten()):
+		return p
+	return EchoPower.AMPLIFY if EchoPower.is_open(EchoPower.AMPLIFY, rivals_beaten()) else EchoPower.NONE
+
+
+func set_power_pick(kind: int) -> void:
+	if EchoPower.is_open(kind, rivals_beaten()):
+		set_value("power_pick", kind)
+
+
+func upgrade_power(kind: int) -> bool:
+	var now: int = power_level(kind)
+	var price: int = EchoPower.cost(now + 1)
+	if now >= EchoPower.MAX or shards() < price or not EchoPower.is_open(kind, rivals_beaten()):
+		return false
+	var all: Dictionary = data.get("power_levels", {})
+	all[str(kind)] = now + 1
+	data["power_levels"] = all
+	data["shards"] = shards() - price
+	flush()
+	return true
