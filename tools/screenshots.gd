@@ -121,6 +121,18 @@ func _initialize() -> void:
 		func() -> void: (main.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer).scroll_vertical = 2000,
 		10,
 		func() -> void: _shot("29_new_card_reward"),
+		func() -> void: main.show_challenges(),
+		30,
+		func() -> void: _shot("30_challenges"),
+		func() -> void: main._start_gauntlet(),
+		30,
+		func() -> void: main._on_finished(true, 3, ""),
+		60,
+		func() -> void: _shot("31_gauntlet_boon"),
+		func() -> void: main._close_overlay(),
+		func() -> void: main.show_challenges(),
+		30,
+		func() -> void: _shot("32_gauntlet_run"),
 	]
 
 

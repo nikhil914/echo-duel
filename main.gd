@@ -15,6 +15,8 @@ var _chapter: int = -1
 ## Where the look picker goes on Done or back.
 var _after_avatar: Callable
 var _deck_back: Callable
+## "ladder", "gauntlet" or "daily": what the duel on screen counts for.
+var _mode: String = "ladder"
 
 
 func app_title() -> String:
@@ -35,7 +37,18 @@ func level_name(level: int) -> String:
 
 func make_game(level: int) -> Control:
 	var view: DuelView = DuelView.new()
-	view.setup(ladder, level, int(Time.get_unix_time_from_system() * 1000.0) % 1000000007, Save.duel_deck(ladder))
+	var seed_value: int = int(Time.get_unix_time_from_system() * 1000.0) % 1000000007
+	match _mode:
+		"gauntlet":
+			var run: Dictionary = Save.gauntlet()
+			view.setup(ladder, level, seed_value, PackedStringArray(run.get("deck", [])))
+			view.set_start_hp(int(run.get("hp", 30)))
+			view.ladder_duel = false
+		"daily":
+			view.setup(ladder, level, DailyDuel.today() * 7919 + level, Save.duel_deck(ladder))
+			view.ladder_duel = false
+		_:
+			view.setup(ladder, level, seed_value, Save.duel_deck(ladder))
 	view.help_requested.connect(show_help)
 	var power: int = Save.power_pick()
 	if power != EchoPower.NONE:
@@ -62,6 +75,7 @@ func _on_motion_changed() -> void:
 # --- Title --------------------------------------------------------------------------
 
 func title_extras(box: VBoxContainer) -> void:
+	_mode = "ladder"
 	_settle_cards()
 	var next: int = Save.next_level(level_count())
 	var first: bool = Save.total_stars() == 0
@@ -75,6 +89,10 @@ func title_extras(box: VBoxContainer) -> void:
 	box.add_child(Ui.button(Strings.RIVALS, open_map, 0.0, Ui.Style.PRIMARY if next < 0 else Ui.Style.SECONDARY))
 	if Save.total_stars() > 0:
 		box.add_child(Ui.button(Strings.DECK_BUTTON % Save.deck(ladder).size(), show_deck.bind(show_title), 0.0, Ui.Style.SECONDARY))
+	if DailyDuel.is_open(Save.rivals_beaten()):
+		var day: int = DailyDuel.today()
+		var sub: String = Strings.DAILY_DONE_SHORT if Save.daily_won_today(day) else Strings.DAILY_READY
+		box.add_child(Ui.button(Strings.CHALLENGES_BUTTON % sub, show_challenges, 0.0, Ui.Style.SECONDARY))
 	box.add_child(Ui.button(Strings.HOW_TO_PLAY, show_how_to, 0.0, Ui.Style.QUIET))
 
 
@@ -87,6 +105,7 @@ func open_map() -> void:
 
 
 func show_levels() -> void:
+	_mode = "ladder"
 	_set_screen("levels")
 	var current: int = Save.next_level(level_count())
 	if _chapter < 0:
@@ -387,6 +406,9 @@ func _deck_kinds(deck: PackedStringArray) -> HFlowContainer:
 
 
 func _leave_game() -> void:
+	if _mode != "ladder":
+		show_challenges()
+		return
 	show_levels()
 
 
@@ -404,6 +426,9 @@ func go_back() -> void:
 				return
 			"deck":
 				_deck_back.call()
+				return
+			"challenges":
+				show_title()
 				return
 	super.go_back()
 
@@ -952,3 +977,186 @@ func _powers_panel() -> PanelContainer:
 		box.add_child(row)
 	panel.add_child(Ui.margin(box, Ui.SPACE_S))
 	return panel
+
+
+# --- Challenges: daily duel and Gauntlet ----------------------------------------------------
+
+func _newest() -> int:
+	var next: int = Save.next_level(level_count())
+	return next if next >= 0 else level_count() - 1
+
+
+## The daily duel and the Gauntlet.
+func show_challenges() -> void:
+	_mode = "ladder"
+	_set_screen("challenges")
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
+	box.add_child(_top_bar(Strings.CHALLENGES, show_title))
+	box.add_child(Ui.tag(Strings.SHARDS % Save.shards(), Ui.FONT, Ui.ECHO, 650))
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list: VBoxContainer = Ui.vbox(Ui.SPACE_S)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var first: Button = null
+
+	var day: int = DailyDuel.today()
+	var daily: PanelContainer = Ui.panel(Ui.PANEL, Ui.RADIUS_S)
+	var dbox: VBoxContainer = Ui.vbox(Ui.SPACE_XS)
+	dbox.add_child(Ui.tag(Strings.DAILY_DUEL, Ui.FONT, Ui.GOLD, 650))
+	var pick: int = Save.daily_pick(day, _newest())
+	var rival: DuelistDef = ladder.levels[pick].rival
+	var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
+	var portrait: RivalPortrait = RivalPortrait.new()
+	portrait.setup(rival.color, rival.look)
+	portrait.custom_minimum_size = Vector2(LADDER_PORTRAIT, LADDER_PORTRAIT)
+	row.add_child(portrait)
+	var words: VBoxContainer = Ui.vbox(4)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(Ui.tag(Strings.DAILY_VS % [pick + 1, rival.title], Ui.FONT_SMALL, rival.color.lightened(0.3), 650))
+	var won: bool = Save.daily_won_today(day)
+	var next_streak: int = DailyDuel.streak_after(int(Save.get_value("daily_won", -1)), int(Save.get_value("daily_streak", 0)), day)
+	var dnote: Label = Ui.label(Strings.DAILY_WON if won else Strings.DAILY_NOTE % DailyDuel.pay(next_streak), Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	dnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(dnote)
+	words.add_child(Ui.label(Strings.DAILY_STREAK % Save.daily_streak(day), Ui.FONT_CAPTION, Ui.GOLD, HORIZONTAL_ALIGNMENT_LEFT))
+	row.add_child(words)
+	dbox.add_child(row)
+	var play: Button = Ui.button(Strings.DAILY_AGAIN if won else Strings.DAILY_PLAY, func() -> void:
+		_mode = "daily"
+		start_game(pick), 0.0, Ui.Style.SECONDARY if won else Ui.Style.PRIMARY)
+	dbox.add_child(play)
+	first = play
+	daily.add_child(Ui.margin(dbox, Ui.SPACE_S))
+	list.add_child(daily)
+
+	var gaunt: PanelContainer = Ui.panel(Ui.PANEL, Ui.RADIUS_S)
+	var gbox: VBoxContainer = Ui.vbox(Ui.SPACE_XS)
+	gbox.add_child(Ui.tag(Strings.GAUNTLET, Ui.FONT, Ui.GOLD, 650))
+	var gnote: Label = Ui.label(Strings.GAUNTLET_NOTE % [Gauntlet.LENGTH, Gauntlet.HEAL, Gauntlet.PAY_PER_WIN, Gauntlet.CLEAR_BONUS], Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	gnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	gbox.add_child(gnote)
+	gbox.add_child(Ui.label(Strings.GAUNTLET_BEST % [Save.gauntlet_best(), Gauntlet.LENGTH], Ui.FONT_CAPTION, Ui.GOLD, HORIZONTAL_ALIGNMENT_LEFT))
+	if not Gauntlet.is_open(Save.rivals_beaten()):
+		gbox.add_child(Ui.label(Strings.GAUNTLET_LOCKED % Gauntlet.OPEN_AFTER, Ui.FONT_SMALL, Ui.MUTED))
+	else:
+		var run: Dictionary = Save.gauntlet()
+		if run.is_empty():
+			gbox.add_child(Ui.button(Strings.GAUNTLET_START, _start_gauntlet, 0.0, Ui.Style.SECONDARY))
+		elif bool(run.get("boon_pending", false)):
+			gbox.add_child(Ui.label(Strings.GAUNTLET_STEP % [int(run["step"]), Gauntlet.LENGTH, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
+			gbox.add_child(_boon_picker(run))
+		else:
+			gbox.add_child(Ui.label(Strings.GAUNTLET_STEP % [int(run["step"]), Gauntlet.LENGTH, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
+			gbox.add_child(Ui.button(Strings.GAUNTLET_CONTINUE % (int(run["step"]) + 1), _next_gauntlet_duel, 0.0, Ui.Style.PRIMARY))
+	gaunt.add_child(Ui.margin(gbox, Ui.SPACE_S))
+	list.add_child(gaunt)
+
+	scroll.add_child(list)
+	box.add_child(scroll)
+	_root.add_child(box)
+	first.grab_focus.call_deferred()
+
+
+func _start_gauntlet() -> void:
+	var seed_value: int = int(Time.get_unix_time_from_system()) % 1000000
+	var picks: PackedInt32Array = Gauntlet.rivals(seed_value, Save.rivals_beaten())
+	Save.set_gauntlet({
+		"seed": seed_value,
+		"rivals": Array(picks),
+		"step": 0,
+		"hp": ladder.player_hp,
+		"deck": Array(Save.duel_deck(ladder)),
+		"boon_pending": false,
+	})
+	_next_gauntlet_duel()
+
+
+func _next_gauntlet_duel() -> void:
+	var run: Dictionary = Save.gauntlet()
+	if run.is_empty():
+		show_challenges()
+		return
+	_mode = "gauntlet"
+	start_game(int((run["rivals"] as Array)[int(run["step"])]))
+
+
+## Three boon buttons. Taking one saves it into the run and starts the next duel.
+func _boon_picker(run: Dictionary) -> VBoxContainer:
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_XS)
+	box.add_child(Ui.label(Strings.BOON_HEAD, Ui.FONT_SMALL, Ui.GOLD))
+	var deck: PackedStringArray = PackedStringArray(run["deck"])
+	for boon: Dictionary in Gauntlet.boons(ladder, int(run["seed"]), int(run["step"]), deck, Save.rivals_beaten()):
+		var text: String = ""
+		match int(boon["boon"]):
+			Gauntlet.Boon.CARD:
+				text = Strings.BOON_CARD % ladder.book.get_card(str(boon["id"])).title
+			Gauntlet.Boon.LEVEL:
+				text = Strings.BOON_LEVEL % ladder.book.get_card(str(boon["id"])).title
+			Gauntlet.Boon.HEAL:
+				text = Strings.BOON_HEAL % Gauntlet.HEAL
+		var taken: Dictionary = boon
+		box.add_child(Ui.button(text, func() -> void:
+			var now: Dictionary = Save.gauntlet()
+			if now.is_empty() or not bool(now.get("boon_pending", false)):
+				return
+			var cards: PackedStringArray = PackedStringArray(now["deck"])
+			now["hp"] = Gauntlet.apply(ladder, taken, cards, int(now["hp"]), ladder.player_hp)
+			now["deck"] = Array(cards)
+			now["boon_pending"] = false
+			Save.set_gauntlet(now)
+			_close_overlay()
+			_next_gauntlet_duel(), 0.0, Ui.Style.SECONDARY))
+	return box
+
+
+## Result sheets for the daily duel and the Gauntlet. Ladder duels use the shell's sheet.
+func _on_finished(won: bool, stars: int, text: String) -> void:
+	if _mode == "ladder":
+		super(won, stars, text)
+		return
+	Sfx.play("win" if won else "lose")
+	Sfx.pattern("win" if won else "lose")
+	var view: DuelView = _game as DuelView
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
+	box.add_child(Ui.heading(Strings.VICTORY if won else Strings.DEFEAT, Ui.FONT_BIG, Ui.GOOD if won else Ui.BAD))
+	var focus: Button = null
+	if _mode == "daily":
+		box.add_child(Ui.label(Strings.DAILY_DUEL, Ui.FONT_SMALL, Ui.MUTED))
+		var day: int = DailyDuel.today()
+		var n: int = Save.win_daily(day) if won else CardLevels.LOSS
+		if not won:
+			Save.add_shards(n)
+		if n > 0:
+			box.add_child(Ui.label(Strings.SHARDS_EARNED % [n, Save.shards()], Ui.FONT_SMALL, Ui.ECHO))
+		if won:
+			box.add_child(Ui.label(Strings.DAILY_STREAK % Save.daily_streak(day), Ui.FONT_SMALL, Ui.GOLD))
+		focus = Ui.button(Strings.CHALLENGES, func() -> void:
+			_close_overlay()
+			show_challenges())
+		box.add_child(focus)
+		box.add_child(Ui.button(Strings.RETRY if won else Strings.TRY_AGAIN, func() -> void:
+			_close_overlay()
+			start_game(_level), 0.0, Ui.Style.SECONDARY))
+	else:
+		var run: Dictionary = Save.gauntlet()
+		var step: int = int(run.get("step", 0))
+		if won and step + 1 < Gauntlet.LENGTH:
+			run["step"] = step + 1
+			run["hp"] = maxi(1, view.duel.sides[0].hp) if view != null else int(run["hp"])
+			run["boon_pending"] = true
+			Save.set_gauntlet(run)
+			box.add_child(Ui.label(Strings.GAUNTLET_STEP % [step + 1, Gauntlet.LENGTH, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
+			box.add_child(_boon_picker(run))
+		else:
+			var wins: int = step + (1 if won else 0)
+			var n: int = Save.end_gauntlet(wins)
+			box.add_child(Ui.label(Strings.GAUNTLET_CLEARED if won else Strings.GAUNTLET_OVER % [wins, Gauntlet.LENGTH], Ui.FONT, Ui.GOLD if won else Ui.TEXT))
+			box.add_child(Ui.label(Strings.SHARDS_EARNED % [n, Save.shards()], Ui.FONT_SMALL, Ui.ECHO))
+			focus = Ui.button(Strings.CHALLENGES, func() -> void:
+				_close_overlay()
+				show_challenges())
+			box.add_child(focus)
+	_show_overlay(box).set_meta("results", true)
+	if focus != null:
+		focus.grab_focus.call_deferred()

@@ -5,7 +5,7 @@ extends Node
 signal changed
 
 const PATH: String = "user://save.json"
-const VERSION: int = 5
+const VERSION: int = 6
 const DEFAULTS: Dictionary = {
 	"stars": {},
 	"sound": true,
@@ -24,6 +24,12 @@ const DEFAULTS: Dictionary = {
 	"card_levels": {},
 	"power_pick": -1,
 	"power_levels": {},
+	"gauntlet": {},
+	"gauntlet_best": 0,
+	"daily_won": -1,
+	"daily_streak": 0,
+	"daily_pick_day": -1,
+	"daily_pick": 0,
 }
 
 var path: String = PATH
@@ -66,6 +72,11 @@ static func migrate(old: Dictionary) -> Dictionary:
 		d["card_levels"] = {}
 	if not d.get("power_levels", {}) is Dictionary:
 		d["power_levels"] = {}
+	if not d.get("gauntlet", {}) is Dictionary:
+		d["gauntlet"] = {}
+	for key: String in ["gauntlet_best", "daily_won", "daily_streak", "daily_pick_day", "daily_pick"]:
+		var v: Variant = d.get(key, DEFAULTS[key])
+		d[key] = int(v) if (v is int or v is float) else int(DEFAULTS[key])
 	var pp: Variant = d.get("power_pick", -1)
 	d["power_pick"] = int(pp) if (pp is int or pp is float) and int(pp) >= -1 and int(pp) < EchoPower.COUNT else -1
 	var shards: Variant = d.get("shards", 0)
@@ -305,3 +316,60 @@ func upgrade_power(kind: int) -> bool:
 	data["shards"] = shards() - price
 	flush()
 	return true
+
+
+# --- Gauntlet and daily duel ---
+
+
+## The run in progress, or an empty dictionary. Keys: seed, rivals, step, hp, deck.
+func gauntlet() -> Dictionary:
+	var g: Variant = data.get("gauntlet", {})
+	return (g as Dictionary).duplicate(true) if g is Dictionary else {}
+
+
+func set_gauntlet(run: Dictionary) -> void:
+	data["gauntlet"] = run
+	flush()
+
+
+func gauntlet_best() -> int:
+	return int(data.get("gauntlet_best", 0))
+
+
+## Ends a run with this many wins, pays its Shards and keeps the best. Returns the Shards paid.
+func end_gauntlet(wins: int) -> int:
+	var n: int = Gauntlet.pay(wins)
+	data["gauntlet"] = {}
+	data["gauntlet_best"] = maxi(gauntlet_best(), wins)
+	data["shards"] = shards() + n
+	flush()
+	return n
+
+
+func daily_pick(day: int, newest: int) -> int:
+	if int(data.get("daily_pick_day", -1)) != day:
+		data["daily_pick_day"] = day
+		data["daily_pick"] = DailyDuel.pick(day, newest)
+		flush()
+	return int(data.get("daily_pick", 0))
+
+
+func daily_won_today(day: int) -> bool:
+	return int(data.get("daily_won", -1)) == day
+
+
+func daily_streak(day: int) -> int:
+	return DailyDuel.streak_now(int(data.get("daily_won", -1)), int(data.get("daily_streak", 0)), day)
+
+
+## Records a daily duel win and pays its Shards once a day. Returns the Shards paid.
+func win_daily(day: int) -> int:
+	if daily_won_today(day):
+		return 0
+	var streak: int = DailyDuel.streak_after(int(data.get("daily_won", -1)), int(data.get("daily_streak", 0)), day)
+	data["daily_won"] = day
+	data["daily_streak"] = streak
+	var n: int = DailyDuel.pay(streak)
+	data["shards"] = shards() + n
+	flush()
+	return n
