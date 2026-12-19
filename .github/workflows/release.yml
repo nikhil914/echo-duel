@@ -138,7 +138,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
         run: |
+          # Godot's Gradle build needs JDK 17. The editor settings saved by the APK
+          # export point at the runner's default JDK, which is newer.
           export JAVA_HOME=$JAVA_HOME_17_X64
+          settings=~/.config/godot/editor_settings-4.6.tres
+          if [ -f "$settings" ]; then
+            sed -i "s#^export/android/java_sdk_path = .*#export/android/java_sdk_path = \"$JAVA_HOME\"#" "$settings"
+          fi
           aab="build/echo-duel-$VERSION.aab"
           if [ "$HAS_KEY" = true ]; then
             ks="$RUNNER_TEMP/upload.keystore"
