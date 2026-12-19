@@ -88,3 +88,12 @@ rebuild the data.
   tries.
 - `tests/unit/test_save.gd`: an old save with stars on the 8 original rivals opens
   level 9.
+
+## Decks and tuning
+
+Levels were tuned with the old growing deck (`LadderDef.player_deck_for`), which the tests and
+tuner still use. Players now duel with their own 10 to 12 card deck. Until a player edits it,
+each picked card goes in and pushes out the oldest card. Planner bot at skill 0.7, 24 duels on
+every 7th level: the old deck won 38% on average, starting deck plus the first two rewards only
+18%, and the newest-card rule 43%. That last rule is the default, so an untouched deck keeps
+pace with the tuning.

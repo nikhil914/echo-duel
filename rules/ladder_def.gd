@@ -55,9 +55,10 @@ func player_deck_for(level: int) -> PackedStringArray:
 
 
 ## A duel set up for a level, opening echoes included. Side 0 is the player.
-func new_duel(level: int, player_name: String, seed_value: int) -> Duel:
+## Pass the player's chosen deck, or leave it empty for the deck the levels were tuned with.
+func new_duel(level: int, player_name: String, seed_value: int, deck: PackedStringArray = PackedStringArray()) -> Duel:
 	var lv: LevelDef = levels[level]
-	var decks: Array[PackedStringArray] = [player_deck_for(level), lv.rival.deck]
+	var decks: Array[PackedStringArray] = [deck if not deck.is_empty() else player_deck_for(level), lv.rival.deck]
 	var duel: Duel = Duel.new()
 	duel.setup(book, PackedStringArray([player_name, lv.rival.title]), PackedInt32Array([lv.player_hp, lv.rival.hp]), decks, lv.hand_size, lv.max_rounds, seed_value)
 	duel.sides[0].echoes = lv.player_opening.duplicate()
