@@ -111,5 +111,5 @@ the expected level gets an edge over the curve.
 
 Levels are tuned without Echo Powers, so a power is an edge on top of the curve. Expert bot on
 every 7th level from 9, 12 duels each, using a level 1 power the moment it is ready: no power
-wins 54%, Amplify 62%, Freeze 71%, Rewind 50% (the bot fires Rewind blindly; a player times it).
+wins 54%, Amplify 62%, Freeze 71%, Rewind 49% (the bot fires Rewind blindly; a player times it).
 The meter fills in time to use the power in about half of all duels.

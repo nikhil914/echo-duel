@@ -157,8 +157,9 @@ func test_copy_keeps_power_state() -> void:
 
 
 func test_meter_shrinks_with_level() -> void:
-	for lvl: int in range(2, EchoPower.MAX + 1):
+	for lvl: int in range(2, EchoPower.MAX):
 		assert_lt(EchoPower.need(lvl), EchoPower.need(lvl - 1))
+	assert_eq(EchoPower.need(EchoPower.MAX), EchoPower.need(EchoPower.MAX - 1), "level 5 makes the power stronger instead")
 
 
 func test_powers_open_with_wins_and_amplify_is_picked_first() -> void:
