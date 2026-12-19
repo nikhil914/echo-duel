@@ -5,7 +5,7 @@ extends Node
 signal changed
 
 const PATH: String = "user://save.json"
-const VERSION: int = 3
+const VERSION: int = 4
 const DEFAULTS: Dictionary = {
 	"stars": {},
 	"sound": true,
@@ -20,6 +20,8 @@ const DEFAULTS: Dictionary = {
 	"deck": [],
 	"deck_auto": true,
 	"offer_pending": -1,
+	"shards": 0,
+	"card_levels": {},
 }
 
 var path: String = PATH
@@ -58,6 +60,10 @@ static func migrate(old: Dictionary) -> Dictionary:
 		d["picks"] = {}
 	if not d.get("deck", []) is Array:
 		d["deck"] = []
+	if not d.get("card_levels", {}) is Dictionary:
+		d["card_levels"] = {}
+	var shards: Variant = d.get("shards", 0)
+	d["shards"] = maxi(0, int(shards)) if (shards is int or shards is float) else 0
 	d["version"] = VERSION
 	return d
 
@@ -211,3 +217,42 @@ func offer_pending() -> int:
 func set_offer_pending(level: int) -> void:
 	data["offer_pending"] = level
 	flush()
+
+
+# --- Shards and card levels ---
+
+
+func shards() -> int:
+	return int(data.get("shards", 0))
+
+
+func add_shards(n: int) -> void:
+	data["shards"] = maxi(0, shards() + n)
+	flush()
+
+
+func card_level(id: String) -> int:
+	var all: Variant = data.get("card_levels", {})
+	return clampi(int((all as Dictionary).get(id, 1)), 1, CardLevels.MAX) if all is Dictionary else 1
+
+
+## Buys the next level of a card you own. False at the top level or when Shards are short.
+func upgrade_card(ladder: LadderDef, id: String) -> bool:
+	var now: int = card_level(id)
+	var price: int = CardLevels.cost(now + 1)
+	if now >= CardLevels.MAX or shards() < price or not owned(ladder).has(id):
+		return false
+	var all: Dictionary = data.get("card_levels", {})
+	all[id] = now + 1
+	data["card_levels"] = all
+	data["shards"] = shards() - price
+	flush()
+	return true
+
+
+## The deck as the duel plays it, each card at its level.
+func duel_deck(ladder: LadderDef) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for id: String in deck(ladder):
+		out.append(CardLevels.tag(id, card_level(id)))
+	return out

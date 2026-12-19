@@ -97,3 +97,12 @@ each picked card goes in and pushes out the oldest card. Planner bot at skill 0.
 every 7th level: the old deck won 38% on average, starting deck plus the first two rewards only
 18%, and the newest-card rule 43%. That last rule is the default, so an untouched deck keeps
 pace with the tuning.
+
+## Card levels and the retune
+
+Since 1.4.0 both sides play levelled cards. `LadderDef.reference_deck` is the deck a player who
+never edits it holds by each level, at `CardLevels.expected` (level 1 to rival 20, level 2 to
+rival 50, level 3 after), and rivals play their decks at that same level. Rival health from level
+9 on was retuned against that pairing: mean distance from the target win rate is 0.040, against
+0.029 before, and mean rival health is 26.5 (26.6 before). A player who spends Shards ahead of
+the expected level gets an edge over the curve.

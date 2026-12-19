@@ -37,6 +37,8 @@ var _won: bool = false
 var _stars: int = 0
 var _text: String = ""
 var _first_win: bool = false
+## Set once the result sheet has paid this duel's Shards.
+var shards_paid: bool = false
 var _tally: Dictionary = {}
 var _coaching: bool = false
 var _coach_clock: float = 0.0
@@ -824,6 +826,7 @@ func result_info() -> Dictionary:
 		"won": _won,
 		"draw": duel.winner == Duel.DRAW,
 		"first_win": _first_win,
+		"shards_paid": shards_paid,
 		"rounds": duel.round,
 		"hp": maxi(0, duel.sides[0].hp),
 		"max_hp": duel.sides[0].max_hp,

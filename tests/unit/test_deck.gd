@@ -125,7 +125,7 @@ func test_old_saves_get_their_rewards_and_a_deck() -> void:
 
 func test_migration_from_v2_keeps_stars() -> void:
 	var d: Dictionary = save.migrate({"version": 2, "stars": {"0": 3}, "picks": "x"})
-	assert_eq(d["version"], 3)
+	assert_eq(d["version"], save.VERSION)
 	assert_eq(d["picks"], {})
 	assert_eq(d["stars"], {"0": 3})
 

@@ -35,7 +35,7 @@ func level_name(level: int) -> String:
 
 func make_game(level: int) -> Control:
 	var view: DuelView = DuelView.new()
-	view.setup(ladder, level, int(Time.get_unix_time_from_system() * 1000.0) % 1000000007, Save.deck(ladder))
+	view.setup(ladder, level, int(Time.get_unix_time_from_system() * 1000.0) % 1000000007, Save.duel_deck(ladder))
 	view.help_requested.connect(show_help)
 	return view
 
@@ -322,6 +322,8 @@ func show_intro(level: int) -> void:
 	body.add_child(Ui.gap(Ui.SPACE_XS))
 	body.add_child(Ui.label(Strings.RIVAL_DECK, Ui.FONT_SMALL, Ui.MUTED))
 	body.add_child(_deck_kinds(rival.deck))
+	if CardLevels.expected(level) > 1:
+		body.add_child(Ui.label(Strings.RIVAL_CARD_LEVEL % CardLevels.expected(level), Ui.FONT_CAPTION, Ui.ECHO))
 	if not lv.twists().is_empty():
 		body.add_child(Ui.gap(Ui.SPACE_XS))
 		body.add_child(Ui.label(Strings.TWISTS, Ui.FONT_SMALL, Ui.MUTED))
@@ -655,11 +657,13 @@ func results_body(won: bool, stars: int, text: String) -> Control:
 			box.add_child(Ui.label(Strings.CHAPTER_CLEARED % Strings.CHAPTER_NAMES[lv.chapter], Ui.FONT_SMALL, Ui.GOLD))
 			if lv.chapter + 1 < ladder.chapter_count():
 				box.add_child(Ui.label(Strings.CHAPTER_OPENS % Strings.CHAPTER_NAMES[lv.chapter + 1], Ui.FONT_CAPTION, Ui.MUTED))
+		_add_shards_line(box, info, true, stars, lv.boss)
 		if bool(info.get("first_win", false)) and Save.picked(_level) == "":
 			Save.set_offer_pending(_level)
 			box.add_child(_offer_picker(_level))
 	else:
 		box.add_child(Ui.label(text, Ui.FONT, Ui.TEXT))
+		_add_shards_line(box, info, false, 0, lv.boss)
 		var blow: String = str(info.get("biggest", ""))
 		if blow != "":
 			box.add_child(Ui.label(blow, Ui.FONT_SMALL, Ui.MUTED))
@@ -697,6 +701,19 @@ func _fill_stars(row: StarRow, stars: int) -> void:
 
 # --- Cards: rewards and the deck -------------------------------------------------------
 
+## Pays the duel's Shards once and says how many.
+func _add_shards_line(box: VBoxContainer, info: Dictionary, won: bool, stars: int, boss: bool) -> void:
+	if info.is_empty() or bool(info.get("shards_paid", false)):
+		return
+	var view: DuelView = _game as DuelView
+	if view == null:
+		return
+	var n: int = CardLevels.pay(won, bool(info.get("first_win", false)), stars, boss)
+	view.shards_paid = true
+	Save.add_shards(n)
+	box.add_child(Ui.label(Strings.SHARDS_EARNED % [n, Save.shards()], Ui.FONT_SMALL, Ui.ECHO))
+
+
 ## Brings old saves into the deck builder and picks the first card of any offer the player
 ## left without choosing.
 func _settle_cards() -> void:
@@ -721,7 +738,7 @@ func _card_row(ids: PackedStringArray, width: float) -> HBoxContainer:
 	for id: String in ids:
 		var card: CardWidget = CardWidget.new()
 		card.custom_minimum_size = Vector2(width, width * 1.3)
-		card.show_face(ladder.book.get_card(id))
+		card.show_face(ladder.book.get_card(CardLevels.tag(id, Save.card_level(id))))
 		row.add_child(card)
 	return row
 
@@ -739,12 +756,12 @@ func _offer_picker(level: int) -> VBoxContainer:
 	for id: String in DeckRules.offer(ladder, level):
 		var card: CardWidget = CardWidget.new()
 		card.custom_minimum_size = Vector2(250, 330)
-		card.make_hand_card(ladder.book.get_card(id))
+		card.make_hand_card(ladder.book.get_card(CardLevels.tag(id, Save.card_level(id))))
 		card.liftable = false
 		cards.append(card)
 		row.add_child(card)
 	for card: CardWidget in cards:
-		var pick_id: String = card.card.id
+		var pick_id: String = CardLevels.base_id(card.card.id)
 		card.tapped.connect(func() -> void:
 			if Save.picked(level) != "":
 				return
@@ -775,7 +792,11 @@ func show_deck(back: Callable) -> void:
 	box.add_child(_top_bar(Strings.DECK, back))
 	var cards: PackedStringArray = Save.deck(ladder)
 	var have: PackedStringArray = Save.owned(ladder)
-	box.add_child(Ui.tag(Strings.DECK_COUNT % [cards.size(), DeckRules.MIN_DECK, DeckRules.MAX_DECK], Ui.FONT, Ui.GOLD, 650))
+	var counts: HBoxContainer = Ui.hbox(Ui.SPACE_M)
+	counts.alignment = BoxContainer.ALIGNMENT_CENTER
+	counts.add_child(Ui.tag(Strings.DECK_COUNT % [cards.size(), DeckRules.MIN_DECK, DeckRules.MAX_DECK], Ui.FONT, Ui.GOLD, 650))
+	counts.add_child(Ui.tag(Strings.SHARDS % Save.shards(), Ui.FONT, Ui.ECHO, 650))
+	box.add_child(counts)
 	var note: Label = Ui.label(Strings.DECK_NOTE % DeckRules.MAX_COPIES, Ui.FONT_CAPTION, Ui.MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
@@ -807,7 +828,8 @@ func show_deck(back: Callable) -> void:
 
 
 func _deck_row(id: String, cards: PackedStringArray, have: PackedStringArray) -> PanelContainer:
-	var card: CardDef = ladder.book.get_card(id)
+	var lvl: int = Save.card_level(id)
+	var card: CardDef = ladder.book.get_card(CardLevels.tag(id, lvl))
 	var in_deck: int = DeckRules.count(cards, id)
 	var panel: PanelContainer = Ui.panel(Ui.PANEL_HI if in_deck > 0 else Ui.PANEL, Ui.RADIUS_S)
 	var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
@@ -818,11 +840,29 @@ func _deck_row(id: String, cards: PackedStringArray, have: PackedStringArray) ->
 	row.add_child(art)
 	var words: VBoxContainer = Ui.vbox(2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_child(Ui.tag(card.title, Ui.FONT, KindStyle.color(card.kind).lightened(0.2), 650))
+	var name_row: HBoxContainer = Ui.hbox(Ui.SPACE_XS)
+	name_row.add_child(Ui.tag(card.title, Ui.FONT, KindStyle.color(card.kind).lightened(0.2), 650))
+	name_row.add_child(Ui.tag(Strings.CARD_LEVEL % lvl, Ui.FONT_CAPTION, Ui.ECHO if lvl > 1 else Ui.MUTED, 650))
+	words.add_child(name_row)
+	words.add_child(Ui.label(Strings.CARD_POWERS % [card.play_power, card.echo_power], Ui.FONT_CAPTION, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var what: Label = Ui.label(card.text, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
 	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(what)
 	words.add_child(Ui.label(Strings.DECK_HAVE % [in_deck, DeckRules.count(have, id)], Ui.FONT_CAPTION, Ui.GOLD if in_deck > 0 else Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	if lvl < CardLevels.MAX:
+		var price: int = CardLevels.cost(lvl + 1)
+		var nxt: CardDef = ladder.book.get_card(CardLevels.tag(id, lvl + 1))
+		var up: Button = Ui.button(Strings.CARD_UPGRADE % [lvl + 1, price], func() -> void:
+			if Save.upgrade_card(ladder, id):
+				Sfx.play("star")
+			show_deck(_deck_back), 0.0, Ui.Style.QUIET)
+		up.disabled = Save.shards() < price
+		up.custom_minimum_size = Vector2(0, 96)
+		up.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		up.accessibility_name = Strings.CARD_UPGRADE_A11Y % [card.title, lvl + 1, price, nxt.play_power, nxt.echo_power]
+		words.add_child(up)
+	else:
+		words.add_child(Ui.label(Strings.CARD_TOP, Ui.FONT_CAPTION, Ui.ECHO, HORIZONTAL_ALIGNMENT_LEFT))
 	row.add_child(words)
 	var minus: Button = Ui.button("-", func() -> void:
 		var now: PackedStringArray = Save.deck(ladder)

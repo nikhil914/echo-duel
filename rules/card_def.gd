@@ -13,6 +13,8 @@ enum Kind { HUSH, GUARD, BREAK, CHARGE, STRIKE, PIERCE, DRAIN, MEND }
 ## Damage the owner takes whenever the card fires (played or echoed).
 @export var recoil: int = 0
 @export_multiline var text: String = ""
+## Card level, 1 to CardLevels.MAX. Levelled copies come from CardBook as "id@level".
+@export var level: int = 1
 
 
 func power(echo: bool) -> int:
