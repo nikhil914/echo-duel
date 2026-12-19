@@ -12,6 +12,8 @@ const DEFAULTS: Dictionary = {
 	"haptics": true,
 	"reduce_motion": false,
 	"fast_replay": false,
+	"battle_speed": 0,
+	"screen_shake": true,
 	"tutorial_done": false,
 	"avatar": 0,
 	"avatar_color": 0,
@@ -48,6 +50,9 @@ static func migrate(old: Dictionary) -> Dictionary:
 		var stars_map: Variant = d.get("stars", {})
 		if stars_map is Dictionary and not (stars_map as Dictionary).is_empty():
 			d["tutorial_done"] = true
+	# "Fast replays" became the Fast battle speed.
+	if not d.has("battle_speed") and bool(d.get("fast_replay", false)):
+		d["battle_speed"] = 1
 	if not d.get("stars", {}) is Dictionary:
 		d["stars"] = {}
 	d["version"] = VERSION
@@ -120,3 +125,12 @@ func reduce_motion() -> bool:
 
 func fast_replay() -> bool:
 	return bool(data.get("fast_replay", false))
+
+
+## 0 Normal, 1 Fast, 2 Instant (FxPlan.Speed).
+func battle_speed() -> int:
+	return int(data.get("battle_speed", 0))
+
+
+func screen_shake() -> bool:
+	return bool(data.get("screen_shake", true)) and not reduce_motion()
