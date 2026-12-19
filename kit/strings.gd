@@ -228,9 +228,17 @@ const TIPS: Array[String] = [
 const SOUND: String = "Sound"
 const VIBRATION: String = "Vibration"
 const REDUCE_MOTION: String = "Reduce motion"
-const REDUCE_MOTION_SUB: String = "No screen shake, drifting rings or sparks."
-const FAST_REPLAY: String = "Fast replays"
-const FAST_REPLAY_SUB: String = "Rounds play back twice as fast."
+const REDUCE_MOTION_SUB: String = "No shaking, flashes, drifting rings or sparks."
+const BATTLE_SPEED: String = "Battle speed"
+const SPEED_NAMES: Array[String] = ["Normal", "Fast", "Instant"]
+const SPEED_SUBS: Array[String] = [
+	"Every hit and block plays in full.",
+	"Rounds play back about twice as fast.",
+	"No replay. Totals show at once.",
+]
+const SCREEN_SHAKE: String = "Screen shake"
+const SCREEN_SHAKE_SUB: String = "The board shakes when you take a hit."
+const INSTANT_ROUND: String = "You dealt %d and took %d."
 const YOUR_LOOK: String = "Your look"
 const YOUR_LOOK_SUB: String = "Pick the duelist who plays your cards."
 const AVATAR_TITLE: String = "Choose your duelist"

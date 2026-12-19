@@ -147,3 +147,19 @@ func test_duel_view_shows_your_avatar() -> void:
 	assert_true(view.bust(1) is RivalPortrait)
 	assert_eq(view.bust(0).toward, Vector2(0, -1))
 	Save.data["avatar"] = keep
+
+
+func test_impact_freezes_then_flinches() -> void:
+	var b: CharacterBust = _bust(CharacterLook.rival(1, Color.WHITE))
+	b.impact(1.0, 0.12, true)
+	assert_gt(b.flash, 0.0)
+	assert_eq(b.mood, CharacterBust.Mood.HURT)
+	await wait_seconds(0.8)
+	assert_eq(b.flash, 0.0)
+	assert_eq(b.shift, Vector2.ZERO)
+
+
+func test_impact_skips_the_flash_when_not_allowed() -> void:
+	var b: CharacterBust = _bust(CharacterLook.rival(1, Color.WHITE))
+	b.impact(1.0, 0.1, false)
+	assert_eq(b.flash, 0.0)
