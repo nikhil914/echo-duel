@@ -283,7 +283,7 @@ look = 3
 script = ExtResource("2_sw8x3")
 rival = SubResource("Resource_jiaiv")
 chapter = 1
-rival_opening = PackedStringArray("brace")
+rival_opening = PackedStringArray("bastion")
 player_opening = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_asb0t"]
@@ -291,7 +291,7 @@ script = ExtResource("3_al0wq")
 id = "gannet"
 title = "Gannet"
 epithet = "Gull Caller"
-hp = 22
+hp = 21
 deck = PackedStringArray("wildfire", "slash", "jab", "jab", "focus", "brace", "patch", "patch")
 skill = 0.72
 color = Color(0.97, 0.843706, 0.5626001, 1)
@@ -347,7 +347,7 @@ script = ExtResource("3_al0wq")
 id = "kestrel"
 title = "Kestrel"
 epithet = "Tide Scout"
-hp = 21
+hp = 22
 deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "brace", "patch", "wildfire")
 skill = 0.795
 color = Color(0.876298, 0.97, 0.5626001, 1)
@@ -386,8 +386,8 @@ script = ExtResource("3_al0wq")
 id = "pell"
 title = "Pell"
 epithet = "Fruit Thief"
-hp = 20
-deck = PackedStringArray("jab", "jab", "slash", "slash", "focus", "brace", "patch", "wildfire")
+hp = 21
+deck = PackedStringArray("jab", "jab", "jab", "slash", "slash", "focus", "brace", "patch")
 skill = 0.64
 color = Color(0.90074205, 0.97, 0.5626001, 1)
 look = 6
@@ -539,7 +539,7 @@ script = ExtResource("3_al0wq")
 id = "opal"
 title = "Opal"
 epithet = "Lens Maker"
-hp = 24
+hp = 29
 deck = PackedStringArray("storm", "surge", "slow_fuse", "mirror", "bastion", "hush", "siphon", "storm")
 style = 2
 skill = 0.84
@@ -1821,7 +1821,7 @@ look = 3
 script = ExtResource("2_sw8x3")
 rival = SubResource("Resource_qkf18")
 chapter = 9
-rival_opening = PackedStringArray("bastion", "mirror")
+rival_opening = PackedStringArray("mirror", "surge")
 player_opening = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_6drgf"]
@@ -1831,7 +1831,7 @@ title = "Sable"
 epithet = "the Silent Storm"
 deck = PackedStringArray("hush", "hush", "needle", "slow_fuse", "silence", "bastion", "storm", "leech", "shatter")
 style = 2
-skill = 1.0
+skill = 0.7
 color = Color(0.7019608, 0.6156863, 0.85882354, 1)
 look = 4
 
@@ -1899,7 +1899,7 @@ look = 4
 script = ExtResource("2_sw8x3")
 rival = SubResource("Resource_4njb0")
 chapter = 9
-rival_opening = PackedStringArray("bastion", "mirror")
+rival_opening = PackedStringArray("mirror", "surge")
 player_opening = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3cl5l"]
