@@ -13,7 +13,7 @@ Everything needed to put Echo Duel on Google Play.
 
 Play takes an Android App Bundle (`.aab`), built from the **Android Play** preset in `export_presets.cfg`: Gradle build, AAB, target SDK 36, package `com.redbrickdev.echoduel`. The **Android** preset still builds the sideload APK and is unchanged.
 
-From GitHub: Actions > **Release** > **Run workflow**. The run builds the APK as before and also the bundle, uploaded as the `echo-duel-aab` artifact. A tagged release with the upload key set also attaches `echo-duel-<version>.aab` to the GitHub release. Upload that file to Play.
+From GitHub: Actions > **Release** > **Run workflow**. Once the upload key is set, the run builds the APK as before and also the bundle, uploaded as the `echo-duel-aab` artifact, and a tagged release attaches `echo-duel-<version>.aab` next to the APK. Upload that file to Play. Until the key is set, a manual run only checks that the bundle export works and keeps no bundle.
 
 Locally:
 
@@ -24,7 +24,7 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=<keystore password>
 GODOT=~/godot/godot tools/build_release.sh      # tests, then build/echo-duel.aab
 ```
 
-`PLAY_BUILD=debug tools/build_release.sh` builds a bundle signed with a throwaway debug key, to check the export without the real key. Play rejects that bundle.
+`PLAY_BUILD=check tools/build_release.sh` runs the same signed export with a throwaway key to check that it works, then deletes the bundle and the key. Never upload a bundle signed with any key other than the real upload key: the first upload fixes the key for good.
 
 The version name is `config/version` in `project.godot`. The version code is derived from it (1.7.0 becomes 10700), so every Play upload needs a higher `config/version` than the last one.
 

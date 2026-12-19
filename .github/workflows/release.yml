@@ -128,9 +128,9 @@ jobs:
           "$tools/apksigner" verify --print-certs "$apk"
           echo "APK=$apk" >> "$GITHUB_ENV"
 
-      # The Play bundle is signed with the same upload key. Without the key it is a
-      # debug-signed test bundle that Play will not accept, so it is never attached
-      # to a release.
+      # The Play bundle is signed with the same upload key. Without the key the step
+      # only checks that a signed release export works, with a throwaway key, and
+      # keeps nothing: a bundle signed with that key must never reach Play.
       - name: Build Play bundle
         if: env.HAS_KEY == 'true' || github.event_name == 'workflow_dispatch'
         env:
@@ -153,13 +153,12 @@ jobs:
             export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEY_ALIAS"
             export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEYSTORE_PASSWORD"
           else
-            echo "::warning::No upload key set, building a debug-signed test bundle. Play will not accept it."
-            export PLAY_BUILD=debug
-            aab="build/echo-duel-$VERSION-debug.aab"
+            echo "::notice::No upload key set, so no Play bundle is kept. Checking the release export with a throwaway key."
+            SKIP_TESTS=1 PLAY_BUILD=check GODOT=~/godot/godot tools/build_release.sh
+            exit 0
           fi
           SKIP_TESTS=1 GODOT=~/godot/godot tools/build_release.sh "$aab"
           rm -f "$RUNNER_TEMP/upload.keystore"
-          keytool -printcert -jarfile "$aab" | head -n 4
           echo "AAB=$aab" >> "$GITHUB_ENV"
 
       - name: Upload Play bundle

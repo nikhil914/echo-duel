@@ -12,8 +12,9 @@
 #   GODOT_ANDROID_KEYSTORE_RELEASE_PATH      keystore file
 #   GODOT_ANDROID_KEYSTORE_RELEASE_USER      key alias
 #   GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD  keystore password (the key must use the same one)
-# Without them the script stops. PLAY_BUILD=debug builds a bundle signed with a
-# throwaway debug key instead, to check the export works. Play rejects that one.
+# Without them the script stops. PLAY_BUILD=check runs the same release export
+# signed with a throwaway key, checks the signature, then deletes the bundle and
+# the key, so nothing that could become the Play upload key is left behind.
 #
 # The version name is config/version in project.godot and the version code is
 # derived from it (1.7.0 becomes 10700), so bump only config/version.
@@ -26,9 +27,21 @@ mode=${PLAY_BUILD:-release}
 preset="Android Play"
 
 case "$mode" in
-  release | debug) ;;
-  *) echo "PLAY_BUILD must be release or debug, got '$mode'" >&2; exit 1 ;;
+  release | check) ;;
+  *) echo "PLAY_BUILD must be release or check, got '$mode'" >&2; exit 1 ;;
 esac
+
+if [ "$mode" = check ]; then
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  keytool -genkeypair -noprompt -keystore "$tmp/check.keystore" -storetype PKCS12 \
+    -storepass checkonly -keypass checkonly -alias check \
+    -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Export check" > /dev/null
+  export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$tmp/check.keystore"
+  export GODOT_ANDROID_KEYSTORE_RELEASE_USER=check
+  export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=checkonly
+  out="$tmp/check.aab"
+fi
 
 if [ "$mode" = release ]; then
   missing=()
@@ -37,32 +50,22 @@ if [ "$mode" = release ]; then
   done
   if [ ${#missing[@]} -gt 0 ]; then
     echo "No upload key. Set ${missing[*]}." >&2
-    echo "To only check that the export works, run with PLAY_BUILD=debug." >&2
+    echo "To only check that the export works, run with PLAY_BUILD=check." >&2
     exit 1
   fi
   if [ ! -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" ]; then
     echo "Keystore not found: $GODOT_ANDROID_KEYSTORE_RELEASE_PATH" >&2
     exit 1
   fi
-  # A release export fails when debug keystore variables are set in the same shell.
-  for var in GODOT_ANDROID_KEYSTORE_DEBUG_PATH GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD; do
-    if [ -n "${!var:-}" ]; then
-      echo "Unset $var for a release build." >&2
-      exit 1
-    fi
-  done
-elif [ -z "${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-}" ]; then
-  ks=build/play-debug.keystore
-  mkdir -p build
-  if [ ! -f "$ks" ]; then
-    keytool -genkeypair -noprompt -keystore "$ks" -storetype PKCS12 \
-      -storepass android -keypass android -alias androiddebugkey \
-      -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null
-  fi
-  export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$PWD/$ks"
-  export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-  export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
 fi
+
+# A release export fails when debug keystore variables are set in the same shell.
+for var in GODOT_ANDROID_KEYSTORE_DEBUG_PATH GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD; do
+  if [ -n "${!var:-}" ]; then
+    echo "Unset $var for a release build." >&2
+    exit 1
+  fi
+done
 
 version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
 IFS=. read -r major minor patch <<< "${version%%-*}"
@@ -94,6 +97,15 @@ fi
 mkdir -p "$(dirname "$out")"
 rm -f "$out"
 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
-"$GODOT" --headless --path . --install-android-build-template "--export-$mode" "$preset" "$out"
+"$GODOT" --headless --path . --install-android-build-template --export-release "$preset" "$out"
 test -s "$out"
-echo "$out"
+if ! jarsigner -verify "$out" > /dev/null; then
+  echo "$out is not signed" >&2
+  exit 1
+fi
+keytool -printcert -jarfile "$out" | sed -n '1,3p'
+if [ "$mode" = check ]; then
+  echo "Export check passed, bundle and throwaway key deleted."
+else
+  echo "$out"
+fi
