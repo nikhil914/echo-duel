@@ -207,7 +207,7 @@ func pick(ladder: LadderDef, level: int, id: String) -> String:
 	var have: PackedStringArray = owned(ladder)
 	var replaced: String = ""
 	if deck_auto():
-		replaced = DeckRules.auto_add(cards, have, id)
+		replaced = DeckRules.auto_add(cards, have, id, ladder.book)
 	elif DeckRules.can_add(cards, have, id):
 		cards.append(id)
 	data["deck"] = Array(cards)

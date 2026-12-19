@@ -115,6 +115,12 @@ func _initialize() -> void:
 		func() -> void: _game().use_power(),
 		30,
 		func() -> void: _shot("28_echo_power_used"),
+		func() -> void: _unlock_to(44),
+		func() -> void: main.show_intro(44),
+		30,
+		func() -> void: (main.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer).scroll_vertical = 2000,
+		10,
+		func() -> void: _shot("29_new_card_reward"),
 	]
 
 

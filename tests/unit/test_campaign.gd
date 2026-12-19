@@ -90,13 +90,31 @@ func test_twists_arrive_one_chapter_at_a_time() -> void:
 	assert_eq(last.twists(), [T.HEAD_START, T.KINDLED] as Array[int], "final rival twists")
 
 
-func test_rewards_come_from_bosses_after_the_first_rivals() -> void:
+func test_rewards_come_from_bosses_and_new_card_levels() -> void:
 	for i: int in range(ladder.rivals.size(), ladder.level_count()):
 		var lv: LevelDef = ladder.levels[i]
 		if lv.reward != "":
-			assert_true(lv.boss, "level %d reward off a boss" % i)
+			var mid: bool = lv.chapter >= MakeData.NEW_CARDS_FROM and i % LadderDef.CHAPTER_SIZE == MakeData.NEW_CARD_SLOT
+			assert_true(lv.boss or mid, "level %d reward off a boss" % i)
 	var last: PackedStringArray = ladder.player_deck_for(ladder.level_count() - 1)
-	assert_eq(last.size(), ladder.player_deck.size() + 7 + MakeData.BOSS_REWARDS.size())
+	assert_eq(last.size(), ladder.player_deck.size() + 7 + MakeData.BOSS_REWARDS.size() + MakeData.NEW_CARDS.size() * 2 - 1)
+
+
+func test_every_new_card_is_a_reward_and_in_some_rival_deck() -> void:
+	for pair: Array in MakeData.NEW_CARDS:
+		for id: String in pair:
+			assert_true(ladder.book.has_card(id), id)
+			var given: bool = false
+			for lv: LevelDef in ladder.levels:
+				if lv.reward == id:
+					given = true
+			assert_true(given, "%s is a reward" % id)
+	var used: Dictionary = {}
+	for lv: LevelDef in ladder.levels:
+		for id: String in lv.rival.deck:
+			used[id] = true
+	for pair: Array in MakeData.NEW_CARDS.slice(0, MakeData.NEW_CARDS.size() - 1):
+		assert_true(used.has(pair[0]) or used.has(pair[1]), "a rival plays %s or %s" % pair)
 
 
 func test_every_generated_level_is_tuned() -> void:

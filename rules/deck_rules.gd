@@ -100,15 +100,30 @@ static func first_deck(ladder: LadderDef, picks: Dictionary) -> PackedStringArra
 
 
 ## Puts a newly picked card in an untouched deck: added if there is room, else it takes the
-## place of the oldest card in the deck, so the deck keeps up with the ladder. Returns the card
-## it replaced, or "" if it only added (or could not add, at three copies).
-static func auto_add(deck: PackedStringArray, owned: PackedStringArray, id: String) -> String:
+## place of the oldest card of the same kind, else the oldest attack for an attack (or defence for
+## a defence), so the deck keeps up with the ladder without losing its mix. Returns the card it
+## replaced, or "" if it only added (or could not add, at three copies).
+static func auto_add(deck: PackedStringArray, owned: PackedStringArray, id: String, book: CardBook = null) -> String:
 	if count(deck, id) >= MAX_COPIES or count(deck, id) >= count(owned, id):
 		return ""
 	if deck.size() < MAX_DECK:
 		deck.append(id)
 		return ""
-	var out: String = deck[0]
-	deck.remove_at(0)
+	var at: int = 0
+	var fresh: CardDef = book.get_card(id) if book != null else null
+	if fresh != null:
+		var same_role: int = -1
+		var same_kind: int = -1
+		for i: int in deck.size():
+			var c: CardDef = book.get_card(deck[i])
+			if c == null or deck[i] == id:
+				continue
+			if same_kind < 0 and c.kind == fresh.kind:
+				same_kind = i
+			if same_role < 0 and c.is_attack() == fresh.is_attack():
+				same_role = i
+		at = same_kind if same_kind >= 0 else (same_role if same_role >= 0 else 0)
+	var out: String = deck[at]
+	deck.remove_at(at)
 	deck.append(id)
 	return out

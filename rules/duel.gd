@@ -120,6 +120,7 @@ func resolve(played: PackedStringArray) -> Array[Dictionary]:
 			a["cancelled"] = true
 			a["frozen"] = true
 	_apply_hush(actions)
+	_apply_resound(actions)
 	var events: Array[Dictionary] = []
 	for phase: int in [CardDef.Kind.HUSH, CardDef.Kind.GUARD, CardDef.Kind.BREAK, CardDef.Kind.CHARGE, CardDef.Kind.STRIKE, CardDef.Kind.MEND]:
 		for a: Dictionary in actions:
@@ -130,7 +131,59 @@ func resolve(played: PackedStringArray) -> Array[Dictionary]:
 			events.append(a)
 		if phase == CardDef.Kind.STRIKE:
 			_apply_drain()
+			events.append_array(_apply_feedback(actions))
 	return events
+
+
+## A Resound that fires makes its side's newest other echo fire once more this round.
+func _apply_resound(actions: Array[Dictionary]) -> void:
+	var extra: Array[Dictionary] = []
+	for a: Dictionary in actions:
+		if a["cancelled"] or book.get_card(a["card"]).effect != "resound":
+			continue
+		for b: Dictionary in actions:
+			if b["side"] == a["side"] and b["echo"] and not b["cancelled"] and book.get_card(b["card"]).effect != "resound":
+				var again: Dictionary = b.duplicate()
+				again["echo"] = false
+				again["resound"] = true
+				extra.append(again)
+				break
+	actions.append_array(extra)
+
+
+## A Feedback that fired hits back after the attacks for half the damage its side blocked,
+## once per side however many Feedbacks fired.
+func _apply_feedback(actions: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var done: Array[bool] = [false, false]
+	for a: Dictionary in actions:
+		if a["cancelled"] or book.get_card(a["card"]).effect != "feedback":
+			continue
+		var side: int = int(a["side"])
+		if done[side]:
+			continue
+		done[side] = true
+		var blocked: int = 0
+		for b: Dictionary in actions:
+			if int(b["side"]) != side and not b["cancelled"]:
+				blocked += int(b["blocked"])
+		var hit: int = blocked / 2
+		if hit <= 0:
+			continue
+		sides[1 - side].hp -= hit
+		out.append({
+			"side": side,
+			"card": a["card"],
+			"echo": false,
+			"kind": CardDef.Kind.PIERCE,
+			"power": hit,
+			"amount": hit,
+			"blocked": 0,
+			"recoil": 0,
+			"cancelled": false,
+			"feedback": true,
+		})
+	return out
 
 
 func copy() -> Duel:
@@ -155,12 +208,21 @@ func copy() -> Duel:
 
 func _action(side: int, id: String, echo: bool) -> Dictionary:
 	var card: CardDef = book.get_card(id)
+	var p: int = card.power(echo)
+	match card.effect:
+		"crescendo":
+			p += _others(side, echo).size()
+		"overtone":
+			var kinds: Dictionary = {}
+			for other: String in _others(side, echo):
+				kinds[book.get_card(other).kind] = true
+			p += kinds.size()
 	return {
 		"side": side,
 		"card": id,
 		"echo": echo,
 		"kind": card.kind,
-		"power": card.power(echo),
+		"power": p,
 		"amount": 0,
 		"blocked": 0,
 		"recoil": 0,
@@ -168,13 +230,24 @@ func _action(side: int, id: String, echo: bool) -> Dictionary:
 	}
 
 
-## Each hush cancels that many of the rival's newest echoes that are not hushes.
+## The other cards on a side's track when one of its cards fires: the whole track for the
+## card just played, the rest of it for an echo.
+func _others(side: int, echo: bool) -> PackedStringArray:
+	var track: PackedStringArray = sides[side].echoes
+	return track.slice(1) if echo and not track.is_empty() else track
+
+
+## Each hush cancels that many of the rival's newest echoes that are not hushes. A Muffle
+## starts from the rival's oldest echo instead.
 func _apply_hush(actions: Array[Dictionary]) -> void:
 	for a: Dictionary in actions:
 		if a["kind"] != CardDef.Kind.HUSH:
 			continue
 		var left: int = int(a["power"])
-		for b: Dictionary in actions:
+		var order: Array[Dictionary] = actions.duplicate()
+		if book.get_card(a["card"]).effect == "muffle":
+			order.reverse()
+		for b: Dictionary in order:
 			if left <= 0:
 				break
 			if b["side"] == a["side"] or not b["echo"] or b["cancelled"] or b["kind"] == CardDef.Kind.HUSH:

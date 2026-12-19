@@ -29,7 +29,33 @@ const CARDS: Array = [
 	["bastion", "Bastion", K.GUARD, 3, 3, 0, "Holds firm for rounds to come."],
 	["hush", "Hush", K.HUSH, 1, 1, 0, "Cancel the rival's newest echo."],
 	["silence", "Silence", K.HUSH, 2, 0, 0, "Cancel the rival's two newest echoes, once."],
+	["crescendo", "Crescendo", K.STRIKE, 2, 1, 0, "+1 for each other card on your track.", "crescendo"],
+	["thrum", "Thrum", K.PIERCE, 3, 1, 0, "A deep note that ignores guard."],
+	["muffle", "Muffle", K.HUSH, 1, 1, 0, "Cancel the rival's oldest echo.", "muffle"],
+	["undertow", "Undertow", K.BREAK, 3, 3, 0, "Pulls guard away now and later."],
+	["feedback", "Feedback", K.GUARD, 3, 1, 0, "Blocks, then hits back for half of what you blocked.", "feedback"],
+	["cadence", "Cadence", K.DRAIN, 2, 2, 0, "Steady sips of health."],
+	["overtone", "Overtone", K.MEND, 1, 1, 0, "+1 heal for each different kind on your track.", "overtone"],
+	["refrain", "Refrain", K.GUARD, 2, 2, 0, "The same guard, round after round."],
+	["resound", "Resound", K.CHARGE, 1, 1, 0, "Your newest echo fires twice this round.", "resound"],
+	["fortissimo", "Fortissimo", K.STRIKE, 8, 0, 2, "One huge blow that hurts you too."],
+	["canon", "Canon", K.CHARGE, 0, 3, 0, "Nothing now. Charges your attacks in echo."],
+	["coda", "Coda", K.STRIKE, 4, 4, 1, "Big now and big later. Costs you a little each time."],
 ]
+## The two new cards each chapter from the fifth brings, in chapter order. The first is the
+## reward at the chapter's middle level and the second the boss's reward. Later rivals mix
+## the new cards of earlier chapters into their decks.
+const NEW_CARDS: Array = [
+	["crescendo", "thrum"],
+	["muffle", "undertow"],
+	["feedback", "cadence"],
+	["overtone", "refrain"],
+	["resound", "fortissimo"],
+	["canon", "coda"],
+]
+## First chapter (0-based) of NEW_CARDS, and the chapter slot whose level gives the first card.
+const NEW_CARDS_FROM: int = 4
+const NEW_CARD_SLOT: int = 4
 
 ## id, title, epithet, hp, style, skill, color, reward, deck
 const RIVALS: Array = [
@@ -220,6 +246,8 @@ func _init() -> void:
 		c.echo_power = row[4]
 		c.recoil = row[5]
 		c.text = row[6]
+		if row.size() > 7:
+			c.effect = row[7]
 		book.cards.append(c)
 	_save(book, "res://data/cards.tres")
 	var ladder: LadderDef = build_ladder(load("res://data/cards.tres"), _load_tuned())
@@ -288,6 +316,13 @@ static func make_level(ladder: LadderDef, level: int, rival_hp: int, skill: floa
 	lv.boss = boss
 	if boss and c < BOSS_REWARDS.size():
 		lv.reward = BOSS_REWARDS[c]
+	var fresh: int = c - NEW_CARDS_FROM
+	if fresh >= 0 and fresh < NEW_CARDS.size():
+		if p == NEW_CARD_SLOT:
+			lv.reward = NEW_CARDS[fresh][0]
+		elif boss:
+			lv.reward = NEW_CARDS[fresh][1]
+	_mix_new_cards(d, c, p)
 	for t: int in twists_for(c, p):
 		apply_twist(lv, t, ladder.book, c, p)
 	return lv
@@ -362,6 +397,17 @@ static func _opening_rank(card: CardDef) -> int:
 	if card.is_attack():
 		return 100 + card.echo_power
 	return 10 - card.echo_power
+
+
+## From the chapter after a pair of new cards arrives, every other rival swaps one card of
+## its deck for one of them, so the rivals use the new cards too.
+static func _mix_new_cards(d: DuelistDef, c: int, p: int) -> void:
+	var known: int = c - NEW_CARDS_FROM
+	if known <= 0 or p % 2 == 0 or d.deck.is_empty():
+		return
+	var pair: Array = NEW_CARDS[(p / 2) % mini(known, NEW_CARDS.size())]
+	var card: String = pair[(p / 2 + c) % 2]
+	d.deck[(p * 3 + c) % d.deck.size()] = card
 
 
 static func deck_from(template: String, swaps: int) -> PackedStringArray:

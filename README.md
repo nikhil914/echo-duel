@@ -11,7 +11,8 @@ still be echoing two rounds from now is the whole game.
 After the first win against each rival you pick 1 of 3 cards to keep, and you build a
 deck of 10 to 12 cards from everything you own (`rules/deck_rules.gd`). Duels pay Shards that
 level your cards up to 3, and rivals level theirs as the ladder climbs (`rules/card_levels.gd`).
-One Echo Power per duel (Amplify, Freeze or Rewind) charges as your echoes fire
+Chapters 5 to 10 add 12 cards, some with their own rules (Crescendo, Overtone,
+Muffle, Feedback, Resound). One Echo Power per duel (Amplify, Freeze or Rewind) charges as your echoes fire
 (`rules/echo_power.gd`).
 
 ## Layout
