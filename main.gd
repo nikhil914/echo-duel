@@ -14,6 +14,7 @@ var _pulse_tween: Tween
 var _chapter: int = -1
 ## Where the look picker goes on Done or back.
 var _after_avatar: Callable
+var _deck_back: Callable
 
 
 func app_title() -> String:
@@ -34,7 +35,7 @@ func level_name(level: int) -> String:
 
 func make_game(level: int) -> Control:
 	var view: DuelView = DuelView.new()
-	view.setup(ladder, level, int(Time.get_unix_time_from_system() * 1000.0) % 1000000007)
+	view.setup(ladder, level, int(Time.get_unix_time_from_system() * 1000.0) % 1000000007, Save.deck(ladder))
 	view.help_requested.connect(show_help)
 	return view
 
@@ -58,6 +59,7 @@ func _on_motion_changed() -> void:
 # --- Title --------------------------------------------------------------------------
 
 func title_extras(box: VBoxContainer) -> void:
+	_settle_cards()
 	var next: int = Save.next_level(level_count())
 	var first: bool = Save.total_stars() == 0
 	var label: String = Strings.PLAY if first else Strings.CONTINUE
@@ -68,6 +70,8 @@ func title_extras(box: VBoxContainer) -> void:
 	else:
 		box.add_child(Ui.label(Strings.ALL_BEATEN, Ui.FONT_SMALL, Ui.GOLD))
 	box.add_child(Ui.button(Strings.RIVALS, open_map, 0.0, Ui.Style.PRIMARY if next < 0 else Ui.Style.SECONDARY))
+	if Save.total_stars() > 0:
+		box.add_child(Ui.button(Strings.DECK_BUTTON % Save.deck(ladder).size(), show_deck.bind(show_title), 0.0, Ui.Style.SECONDARY))
 	box.add_child(Ui.button(Strings.HOW_TO_PLAY, show_how_to, 0.0, Ui.Style.QUIET))
 
 
@@ -224,8 +228,10 @@ func _ladder_row(i: int, current: bool) -> Button:
 		lock.custom_minimum_size = Vector2(80, 80)
 		lock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lock)
-	elif lv.reward != "":
-		row.add_child(_reward_chip(lv.reward, stars > 0))
+	elif stars > 0 and Save.picked(i) != "":
+		row.add_child(_reward_chip(Save.picked(i), true))
+	elif stars == 0 and lv.reward != "":
+		row.add_child(_reward_chip(lv.reward, false))
 	for c: Node in row.find_children("*", "Control", true, false):
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(row)
@@ -321,14 +327,12 @@ func show_intro(level: int) -> void:
 		body.add_child(Ui.label(Strings.TWISTS, Ui.FONT_SMALL, Ui.MUTED))
 		for t: int in lv.twists():
 			body.add_child(_twist_card(lv, t))
-	if lv.reward != "" and Save.stars(level) == 0:
+	if Save.stars(level) == 0:
 		body.add_child(Ui.gap(Ui.SPACE_XS))
 		body.add_child(Ui.label(Strings.YOUR_REWARD, Ui.FONT_SMALL, Ui.MUTED))
-		var card: CardWidget = CardWidget.new()
-		card.custom_minimum_size = Vector2(260, 340)
-		card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		card.show_face(ladder.book.get_card(lv.reward))
-		body.add_child(card)
+		body.add_child(_card_row(DeckRules.offer(ladder, level), 220.0))
+	body.add_child(Ui.gap(Ui.SPACE_XS))
+	body.add_child(Ui.button(Strings.DECK_BUTTON % Save.deck(ladder).size(), show_deck.bind(show_intro.bind(level)), 0.0, Ui.Style.QUIET))
 	scroll.add_child(body)
 	box.add_child(scroll)
 	var go: Button = Ui.button(Strings.DUEL, func() -> void: start_game(level))
@@ -388,6 +392,9 @@ func go_back() -> void:
 				return
 			"avatar":
 				_after_avatar.call()
+				return
+			"deck":
+				_deck_back.call()
 				return
 	super.go_back()
 
@@ -648,14 +655,9 @@ func results_body(won: bool, stars: int, text: String) -> Control:
 			box.add_child(Ui.label(Strings.CHAPTER_CLEARED % Strings.CHAPTER_NAMES[lv.chapter], Ui.FONT_SMALL, Ui.GOLD))
 			if lv.chapter + 1 < ladder.chapter_count():
 				box.add_child(Ui.label(Strings.CHAPTER_OPENS % Strings.CHAPTER_NAMES[lv.chapter + 1], Ui.FONT_CAPTION, Ui.MUTED))
-		var reward: String = str(info.get("reward", ""))
-		if reward != "":
-			box.add_child(Ui.label(Strings.NEW_CARD, Ui.FONT_SMALL, Ui.GOLD))
-			var card: CardWidget = CardWidget.new()
-			card.custom_minimum_size = Vector2(220, 290)
-			card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			card.show_face(ladder.book.get_card(reward))
-			box.add_child(card)
+		if bool(info.get("first_win", false)) and Save.picked(_level) == "":
+			Save.set_offer_pending(_level)
+			box.add_child(_offer_picker(_level))
 	else:
 		box.add_child(Ui.label(text, Ui.FONT, Ui.TEXT))
 		var blow: String = str(info.get("biggest", ""))
@@ -691,3 +693,162 @@ func _fill_stars(row: StarRow, stars: int) -> void:
 			row.filled = i + 1
 			Sfx.play("star")
 			Sfx.buzz(12))
+
+
+# --- Cards: rewards and the deck -------------------------------------------------------
+
+## Brings old saves into the deck builder and picks the first card of any offer the player
+## left without choosing.
+func _settle_cards() -> void:
+	Save.ensure_cards(ladder)
+	var pending: int = Save.offer_pending()
+	if pending >= 0 and pending < level_count() and Save.picked(pending) == "":
+		Save.pick(ladder, pending, DeckRules.offer(ladder, pending)[0])
+	elif pending >= 0:
+		Save.set_offer_pending(-1)
+
+
+func _close_overlay() -> void:
+	super()
+	var pending: int = Save.offer_pending()
+	if pending >= 0:
+		_settle_cards()
+
+
+func _card_row(ids: PackedStringArray, width: float) -> HBoxContainer:
+	var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for id: String in ids:
+		var card: CardWidget = CardWidget.new()
+		card.custom_minimum_size = Vector2(width, width * 1.3)
+		card.show_face(ladder.book.get_card(id))
+		row.add_child(card)
+	return row
+
+
+## Pick one of three cards after a first win. Leaving the sheet without a pick takes the first.
+func _offer_picker(level: int) -> VBoxContainer:
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_XS)
+	var head: Label = Ui.label(Strings.PICK_CARD, Ui.FONT_SMALL, Ui.GOLD)
+	box.add_child(head)
+	var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var note: Label = Ui.label(Strings.PICK_NOTE, Ui.FONT_CAPTION, Ui.MUTED)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var cards: Array[CardWidget] = []
+	for id: String in DeckRules.offer(ladder, level):
+		var card: CardWidget = CardWidget.new()
+		card.custom_minimum_size = Vector2(250, 330)
+		card.make_hand_card(ladder.book.get_card(id))
+		card.liftable = false
+		cards.append(card)
+		row.add_child(card)
+	for card: CardWidget in cards:
+		var pick_id: String = card.card.id
+		card.tapped.connect(func() -> void:
+			if Save.picked(level) != "":
+				return
+			var out: String = Save.pick(ladder, level, pick_id)
+			Sfx.play("star")
+			for other: CardWidget in cards:
+				other.selected = other == card
+				other.modulate.a = 1.0 if other == card else 0.4
+				other.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				other.focus_mode = Control.FOCUS_NONE
+			head.text = Strings.PICKED % card.card.title
+			if out != "":
+				note.text = Strings.PICKED_SWAP % ladder.book.get_card(out).title
+			elif Save.deck(ladder).has(pick_id):
+				note.text = Strings.PICKED_DECK
+			else:
+				note.text = Strings.PICKED_COLLECTION)
+	box.add_child(row)
+	box.add_child(note)
+	return box
+
+
+## Your deck of 10 to 12 cards, picked from every card you own.
+func show_deck(back: Callable) -> void:
+	_set_screen("deck")
+	_deck_back = back
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
+	box.add_child(_top_bar(Strings.DECK, back))
+	var cards: PackedStringArray = Save.deck(ladder)
+	var have: PackedStringArray = Save.owned(ladder)
+	box.add_child(Ui.tag(Strings.DECK_COUNT % [cards.size(), DeckRules.MIN_DECK, DeckRules.MAX_DECK], Ui.FONT, Ui.GOLD, 650))
+	var note: Label = Ui.label(Strings.DECK_NOTE % DeckRules.MAX_COPIES, Ui.FONT_CAPTION, Ui.MUTED)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list: VBoxContainer = Ui.vbox(Ui.SPACE_XS)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var ids: PackedStringArray = PackedStringArray()
+	for id: String in have:
+		if not ids.has(id):
+			ids.append(id)
+	var order: Array = Array(ids)
+	order.sort_custom(func(a: String, b: String) -> bool:
+		var ca: CardDef = ladder.book.get_card(a)
+		var cb: CardDef = ladder.book.get_card(b)
+		return DuelSummary.ORDER.find(ca.kind) < DuelSummary.ORDER.find(cb.kind) if ca.kind != cb.kind else ca.title < cb.title)
+	var first: Button = null
+	for id: String in order:
+		var row: PanelContainer = _deck_row(id, cards, have)
+		list.add_child(row)
+		if first == null:
+			first = row.get_meta("button", null) as Button
+	scroll.add_child(list)
+	box.add_child(scroll)
+	_root.add_child(box)
+	if first != null:
+		first.grab_focus.call_deferred()
+
+
+func _deck_row(id: String, cards: PackedStringArray, have: PackedStringArray) -> PanelContainer:
+	var card: CardDef = ladder.book.get_card(id)
+	var in_deck: int = DeckRules.count(cards, id)
+	var panel: PanelContainer = Ui.panel(Ui.PANEL_HI if in_deck > 0 else Ui.PANEL, Ui.RADIUS_S)
+	var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
+	var art: CardArt = CardArt.new()
+	art.kind = card.kind
+	art.custom_minimum_size = Vector2(REWARD_ART + 20, REWARD_ART + 20)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(art)
+	var words: VBoxContainer = Ui.vbox(2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(Ui.tag(card.title, Ui.FONT, KindStyle.color(card.kind).lightened(0.2), 650))
+	var what: Label = Ui.label(card.text, Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(what)
+	words.add_child(Ui.label(Strings.DECK_HAVE % [in_deck, DeckRules.count(have, id)], Ui.FONT_CAPTION, Ui.GOLD if in_deck > 0 else Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	row.add_child(words)
+	var minus: Button = Ui.button("-", func() -> void:
+		var now: PackedStringArray = Save.deck(ladder)
+		if DeckRules.can_remove(now, id):
+			now.remove_at(now.rfind(id))
+			Save.set_deck(now)
+			Sfx.play("tap")
+		show_deck(_deck_back), 130.0, Ui.Style.SECONDARY)
+	minus.disabled = not DeckRules.can_remove(cards, id)
+	minus.accessibility_name = Strings.DECK_REMOVE % card.title
+	minus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var plus: Button = Ui.button("+", func() -> void:
+		var now: PackedStringArray = Save.deck(ladder)
+		if DeckRules.can_add(now, Save.owned(ladder), id):
+			now.append(id)
+			Save.set_deck(now)
+			Sfx.play("tap")
+		show_deck(_deck_back), 130.0, Ui.Style.SECONDARY)
+	plus.disabled = not DeckRules.can_add(cards, have, id)
+	plus.accessibility_name = Strings.DECK_ADD % card.title
+	plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(minus)
+	row.add_child(plus)
+	panel.add_child(Ui.margin(row, Ui.SPACE_XS))
+	if not plus.disabled:
+		panel.set_meta("button", plus)
+	elif not minus.disabled:
+		panel.set_meta("button", minus)
+	return panel

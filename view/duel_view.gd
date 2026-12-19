@@ -78,12 +78,12 @@ var _seq: Tween
 var _fx_tweens: Array[Tween] = []
 
 
-func setup(ladder_def: LadderDef, level_index: int, seed_value: int) -> void:
+func setup(ladder_def: LadderDef, level_index: int, seed_value: int, deck: PackedStringArray = PackedStringArray()) -> void:
 	ladder = ladder_def
 	level = level_index
 	level_def = ladder.levels[level]
 	rival = level_def.rival
-	duel = ladder.new_duel(level, Strings.YOU, seed_value)
+	duel = ladder.new_duel(level, Strings.YOU, seed_value, deck)
 	ai_rng.seed = seed_value + 1
 
 

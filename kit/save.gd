@@ -5,7 +5,7 @@ extends Node
 signal changed
 
 const PATH: String = "user://save.json"
-const VERSION: int = 2
+const VERSION: int = 3
 const DEFAULTS: Dictionary = {
 	"stars": {},
 	"sound": true,
@@ -16,6 +16,10 @@ const DEFAULTS: Dictionary = {
 	"avatar": 0,
 	"avatar_color": 0,
 	"avatar_chosen": false,
+	"picks": {},
+	"deck": [],
+	"deck_auto": true,
+	"offer_pending": -1,
 }
 
 var path: String = PATH
@@ -50,6 +54,10 @@ static func migrate(old: Dictionary) -> Dictionary:
 			d["tutorial_done"] = true
 	if not d.get("stars", {}) is Dictionary:
 		d["stars"] = {}
+	if not d.get("picks", {}) is Dictionary:
+		d["picks"] = {}
+	if not d.get("deck", []) is Array:
+		d["deck"] = []
 	d["version"] = VERSION
 	return d
 
@@ -120,3 +128,86 @@ func reduce_motion() -> bool:
 
 func fast_replay() -> bool:
 	return bool(data.get("fast_replay", false))
+
+
+
+# --- Cards between duels ---
+
+
+func picks() -> Dictionary:
+	var p: Variant = data.get("picks", {})
+	return (p as Dictionary).duplicate() if p is Dictionary else {}
+
+
+func picked(level: int) -> String:
+	return str(picks().get(str(level), ""))
+
+
+func owned(ladder: LadderDef) -> PackedStringArray:
+	return DeckRules.collection(ladder, picks())
+
+
+func deck(ladder: LadderDef) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var v: Variant = data.get("deck", [])
+	if v is Array:
+		for id: Variant in v:
+			out.append(str(id))
+	return DeckRules.playable(ladder, out, owned(ladder))
+
+
+func set_deck(cards: PackedStringArray, by_hand: bool = true) -> void:
+	data["deck"] = Array(cards)
+	if by_hand:
+		data["deck_auto"] = false
+	flush()
+
+
+func deck_auto() -> bool:
+	return bool(data.get("deck_auto", true))
+
+
+## Fills in picks and a deck for saves from before the deck builder: each won level with a
+## reward counts as having picked that reward.
+func ensure_cards(ladder: LadderDef) -> void:
+	var v: Variant = data.get("deck", [])
+	if v is Array and not (v as Array).is_empty():
+		return
+	var p: Dictionary = picks()
+	for i: int in ladder.level_count():
+		if stars(i) > 0 and ladder.levels[i].reward != "" and not p.has(str(i)):
+			p[str(i)] = ladder.levels[i].reward
+	data["picks"] = p
+	data["deck"] = Array(DeckRules.first_deck(ladder, p))
+	flush()
+
+
+## Records the card picked after the first win of a level, once per level. An untouched deck
+## takes the new card in. Returns the card it replaced in the deck, if any.
+func pick(ladder: LadderDef, level: int, id: String) -> String:
+	if picked(level) != "" or not ladder.book.has_card(id):
+		return ""
+	var cards: PackedStringArray = deck(ladder)
+	var p: Dictionary = picks()
+	p[str(level)] = id
+	data["picks"] = p
+	data["offer_pending"] = -1
+	var have: PackedStringArray = owned(ladder)
+	var replaced: String = ""
+	if deck_auto():
+		replaced = DeckRules.auto_add(cards, have, id)
+	elif DeckRules.can_add(cards, have, id):
+		cards.append(id)
+	data["deck"] = Array(cards)
+	flush()
+	return replaced
+
+
+## A first win whose card is not picked yet, or -1.
+func offer_pending() -> int:
+	return int(data.get("offer_pending", -1))
+
+
+func set_offer_pending(level: int) -> void:
+	data["offer_pending"] = level
+	flush()
