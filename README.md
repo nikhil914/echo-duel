@@ -9,7 +9,8 @@ resolve in order: hush, guard, break, charge, attacks, mend. Planning what will
 still be echoing two rounds from now is the whole game.
 
 After the first win against each rival you pick 1 of 3 cards to keep, and you build a
-deck of 10 to 12 cards from everything you own (`rules/deck_rules.gd`).
+deck of 10 to 12 cards from everything you own (`rules/deck_rules.gd`). Duels pay Shards that
+level your cards up to 3, and rivals level theirs as the ladder climbs (`rules/card_levels.gd`).
 
 ## Layout
 

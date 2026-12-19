@@ -95,6 +95,13 @@ func _initialize() -> void:
 		func() -> void: main.show_deck(main.show_title),
 		30,
 		func() -> void: _shot("23_your_deck"),
+		func() -> void: _level_some(),
+		func() -> void: main.show_deck(main.show_title),
+		30,
+		func() -> void: _shot("24_card_levels"),
+		func() -> void: main.start_game(60),
+		30,
+		func() -> void: _shot("25_levelled_hand"),
 	]
 
 
@@ -123,6 +130,16 @@ func _pick_some() -> void:
 	var ladder: LadderDef = main.get("ladder")
 	for i: int in range(2, 30):
 		save.call("pick", ladder, i, DeckRules.offer(ladder, i)[i % 3])
+
+
+## Gives Shards and levels a few cards, for the card level screens.
+func _level_some() -> void:
+	var save: Node = root.get_node("Save")
+	var ladder: LadderDef = main.get("ladder")
+	save.call("add_shards", 900)
+	for id: String in ["wildfire", "wildfire", "slash", "slash", "slow_fuse"]:
+		save.call("upgrade_card", ladder, id)
+	save.call("add_shards", -save.call("shards") + 75)
 
 
 func _game() -> Node:
