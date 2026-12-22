@@ -534,6 +534,16 @@ func test_simultaneous_knockout_is_draw() -> void:
 	assert_eq(d.winner, Duel.DRAW)
 
 
+func test_double_knockout_goes_to_the_one_less_below_zero() -> void:
+	var d: Duel = _duel(3, 1)
+	_play(d, "hit", "hit")
+	assert_true(d.sides[0].is_down() and d.sides[1].is_down())
+	assert_eq(d.winner, 0)
+	d = _duel(1, 3)
+	_play(d, "hit", "hit")
+	assert_eq(d.winner, 1)
+
+
 func test_recoil_knockout_on_winning_blow_is_draw() -> void:
 	var d: Duel = _duel(1, 7)
 	_play(d, "burn", "idle")

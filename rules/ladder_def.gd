@@ -14,8 +14,8 @@ const CHAPTER_SIZE: int = 10
 ## Every level in play order. The first rivals.size() levels are the original rivals.
 @export var levels: Array[LevelDef] = []
 ## Health share left at the end needed for two and three stars.
-@export var two_star_hp: float = 0.3
-@export var three_star_hp: float = 0.6
+@export var two_star_hp: float = 0.2
+@export var three_star_hp: float = 0.4
 
 
 ## Player deck for a level: the starting deck plus the rewards of earlier rivals.

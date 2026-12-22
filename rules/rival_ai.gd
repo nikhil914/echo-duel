@@ -150,8 +150,10 @@ static func _state_value(before: Duel, after: Duel, side: int, w: Array, termina
 		return v
 	var me_down: bool = me1.hp <= 0
 	var foe_down: bool = foe1.hp <= 0
-	if me_down and foe_down:
+	if me_down and foe_down and me1.hp == foe1.hp:
 		return v + DRAW_SCORE
+	if me_down and foe_down:
+		return v + (WIN_SCORE if me1.hp > foe1.hp else -WIN_SCORE * float(w[1]))
 	if foe_down:
 		return v + WIN_SCORE
 	if me_down:

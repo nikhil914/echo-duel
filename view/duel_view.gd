@@ -1118,7 +1118,7 @@ func _end_duel() -> void:
 func _closing_poses() -> void:
 	for i: int in 2:
 		var b: CharacterBust = _bust(i)
-		if duel.sides[i].is_down():
+		if duel.sides[i].is_down() and duel.winner != i:
 			_pulses.pulse(_centre_of(b), b.look.color.lerp(Ui.ECHO, 0.4), b.size.x * 1.1, 1.0, 4, 8.0)
 			_battle.shards(_centre_of(b), b.look.color, 14, b.size.x * 0.3)
 		if duel.winner == i:
@@ -1132,10 +1132,15 @@ func _closing_poses() -> void:
 func _result_text() -> String:
 	var me: Side = duel.sides[0]
 	var them: Side = duel.sides[1]
+	var both_down: bool = me.is_down() and them.is_down()
+	if _won and both_down:
+		return Strings.WON_CLOSER % [duel.round, rival.title]
 	if _won:
 		return Strings.WON_IN % [duel.round, me.hp]
 	if duel.winner == Duel.DRAW:
 		return Strings.DRAW_DOWN % duel.round if me.is_down() else Strings.DRAW_EVEN % duel.round
+	if both_down:
+		return Strings.LOST_CLOSER % duel.round
 	if me.is_down():
 		return Strings.LOST_HP % [rival.title, maxi(0, them.hp)]
 	return Strings.LOST_ROUNDS % rival.title
@@ -1154,6 +1159,7 @@ func result_info() -> Dictionary:
 		"dealt": 0 if _tally.is_empty() else int(_tally["dealt"][0]),
 		"reward": level_def.reward if _first_win else "",
 		"biggest": "",
+		"both_down": duel.sides[0].is_down() and duel.sides[1].is_down(),
 		"tip": DuelSummary.tip_for(_tally, rival),
 	}
 	if not _tally.is_empty():
