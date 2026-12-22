@@ -1,57 +1,83 @@
 # App content answers
 
-Answers for Play Console > Policy > App content. Re-check them if the game ever adds ads, analytics, accounts or online features.
+Answers for Play Console > Policy > App content, with the basis for each in the code. Check them again if the game ever adds ads, analytics, purchases, accounts or online features.
 
 ## Privacy policy
 
 https://nikhil914.github.io/echo-duel/privacy/
 
+Basis: Play needs a policy even when nothing is collected, plus a link or text inside the app. The game has the text under Settings > Privacy (`PRIVACY_TEXT` in `kit/strings.gd`). The page lives in a separate public repo, so it stays online if this repo is made private.
+
 ## Ads
 
 No, my app does not contain ads.
 
+Basis: no ad SDK or plugin, and no internet permission.
+
 ## App access
 
-All functionality is available without special access (no login).
+All functionality is available without special access.
+
+Basis: no login or paid content. Later chapters, powers and challenges open by playing.
 
 ## Content rating (IARC questionnaire)
 
 - Email for the rating certificate: your contact email
 - Category: Game
-- Violence: duelists hold swords and staffs and cards deal damage to a health bar. No blood, no gore, no one is shown being hurt. Answer as fantasy or cartoon violence if the questionnaire asks, otherwise No.
-- Fear / horror: No
-- Sexuality / nudity: No
+- Violence: **Yes, mild fantasy violence.** Stylised duelists hold swords and staffs, cards take health off a bar, and a knocked-out duelist's portrait breaks apart into rings (`view/duel_view.gd`). There is no blood, gore or realistic injury.
+- Fear or horror: No
+- Sexuality or nudity: No
 - Language: No
-- Controlled substances (drugs, alcohol, tobacco): No
-- Gambling or simulated gambling: No. Rewards are fixed (pick 1 of 3 cards you can see), with no chance-based purchases.
+- Controlled substances: No
+- Gambling or simulated gambling: No. There is no betting and nothing to buy. Card rewards are shown before you pick, and Shards are only earned by playing.
 - Users can interact or exchange content: No
 - Shares user location: No
-- Allows purchases of digital goods: No
+- Digital purchases: No
 - Web browser or search engine: No
 
-Expected result: PEGI 7 / ESRB Everyone (fantasy violence), possibly PEGI 3.
+The rating is set by the questionnaire. A low one such as Everyone or PEGI 7 is likely, but that is an estimate.
 
 ## Target audience and content
 
-- Target age groups: 13-15, 16-17, 18 and over.
-- Appeals to children: answer "No" if asked whether the store listing unintentionally appeals to children.
+- Target age groups: **13-15, 16-17, 18 and over.**
+- Could the store listing unintentionally appeal to children? **No.**
 
-Why not under 13: any under-13 age group puts the app under the Families policy, with extra review. You can add younger groups later.
+Basis: the game is about reading numbers, planning rounds ahead and building a deck. The art is dark, with armed, masked and hooded duelists. There are no child characters, animals or toy-like figures in the listing graphics.
+
+Risk to know about: the portraits are simple and cartoon-like, and Google can reject a listing if it thinks the graphics are aimed at children (its examples are youthful animation and young characters). If that happens, change the graphics it names. Do not add an under-13 group as a quick fix, because that brings in the Families policy.
 
 ## Data safety
 
 - Does your app collect or share any of the required user data types? **No**
-- Is all user data encrypted in transit? Not applicable (nothing is sent).
-- Do you provide a way for users to request that their data is deleted? Not applicable. Progress is local only and is deleted by uninstalling or clearing storage.
+- Encrypted in transit: not applicable, nothing is sent.
+- Way to request deletion: not applicable, nothing leaves the device.
 
-Basis: the Android manifest asks only for vibration (no internet permission), Android backup of app data is off, and there is no analytics, ads or crash reporting SDK. Progress and settings are saved in `user://save.json` on the device.
+Basis: the released bundle asks only for `android.permission.VIBRATE`. There is no network code or data SDK. Progress and settings are saved in `user://save.json` on the device (`kit/save.gd`), and Android backup is off (`allowBackup=false`). The daily duel uses the device date on the device only.
 
-Result on the listing: "No data collected" and "No data shared with third parties".
-
-## Government apps, financial features, health, news
-
-None of these apply: answer No.
+Result on the listing: no data collected, no data shared.
 
 ## Advertising ID
 
-The app does not use the advertising ID. Answer No.
+No, my app does not use an advertising ID.
+
+Basis: the bundle does not have the `com.google.android.gms.permission.AD_ID` permission or any ads SDK.
+
+## Government apps
+
+No. The game is not made for or by a government.
+
+## Financial features
+
+My app doesn't provide any financial features. [Every app must send this form.](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en)
+
+Basis: Shards are a score earned in play. They cannot be bought, sold or cashed out.
+
+## Health
+
+My app doesn't provide any health features. [Every app must send this form.](https://support.google.com/googleplay/android-developer/answer/14738291)
+
+Basis: "health" in the game is a duelist's hit points. Nothing reads sensors or Health Connect.
+
+## News
+
+No, this is not a news app.

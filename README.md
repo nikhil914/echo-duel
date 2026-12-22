@@ -94,7 +94,7 @@ app you open it with (Files, a browser, etc.).
 
 ## Google Play
 
-The Play Store bundle, listing text, content answers, graphics and the release
+The Play Store bundle, listing text, content answers, graphics and the ordered
 checklist are in [docs/store/](docs/store/README.md). The bundle comes from the
 **Android Play** preset (Gradle, AAB, target SDK 36) via `tools/build_release.sh`
 or the Release workflow. Privacy policy: https://nikhil914.github.io/echo-duel/privacy/
