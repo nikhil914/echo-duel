@@ -6,8 +6,8 @@
 - [x] Android Play preset: Gradle build, Android App Bundle, target SDK 36, adaptive icons from `icon/`.
 - [x] Version name and code both come from `config/version` in `project.godot`.
 - [ ] Create the upload key and add the three `APK_*` secrets (see [README.md](README.md)).
-- [ ] Merge the privacy policy page so https://nikhil914.github.io/echo-duel/privacy/ is live.
-- [ ] Build the bundle: Actions > Release > Run workflow, or `tools/build_release.sh` locally.
+- [x] Privacy policy page published: https://nikhil914.github.io/echo-duel/privacy/
+- [ ] Build the bundle: Actions > Release > Run workflow on `main` with the tag left empty (`v1.7.0` already exists), then download the `echo-duel-aab` artifact. Or run `tools/build_release.sh` locally.
 
 ## What the build declares
 
