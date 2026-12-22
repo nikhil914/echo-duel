@@ -36,7 +36,7 @@ WHAT'S INSIDE
 PLAY YOUR WAY
 - No ads and no in-app purchases.
 - Works offline. No account needed.
-- Settings for sound, vibration, reduced motion and fast replays.
+- Settings for sound, vibration, reduced motion and battle speed.
 
 Plan two rounds ahead, read the rival's echo track, and time your strongest card for when everything lines up.
 
@@ -56,11 +56,11 @@ Plan two rounds ahead, read the rival's echo track, and time your strongest card
 
 | Asset | File | Play spec |
 | --- | --- | --- |
-| App icon | icon-512.png | 512 x 512 PNG |
+| App icon | icon-512.png | 512 x 512, 32-bit PNG |
 | Feature graphic | feature-graphic.png | 1024 x 500, no alpha |
-| Phone screenshots | screenshot-1 to 6 | 1080 x 1920, 9:16 (2 to 8 needed) |
+| Phone screenshots | screenshot-1 to 6 | 1080 x 1920, 9:16, 24-bit PNG with no alpha (2 to 8 needed) |
 
-Screenshot 1 shows echoes firing mid-duel; keep it first. The screenshots come from `tools/screenshots.gd` at 1080x1920 and can be redrawn with:
+Screenshot 1 shows echoes firing mid-duel; keep it first. The screenshots come from `tools/screenshots.gd` at 1080x1920 and can be redrawn with the command below. It saves them with an alpha channel, so convert them to 24-bit PNG before uploading:
 
 ```sh
 xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 --resolution 1080x1920 \

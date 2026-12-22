@@ -39,6 +39,12 @@ Not created yet. One key does both jobs: it signs the APK on GitHub and is the P
    base64 -w0 echo-duel-upload.jks > echo-duel-upload.b64
    ```
 
+   On Windows, replace the second line with this in PowerShell:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\echo-duel-upload.jks")) | Set-Content -NoNewline echo-duel-upload.b64
+   ```
+
    Use the same password for the key as for the keystore (PKCS12 does this by default). Godot signs the bundle with one password.
 2. Repo Settings > Secrets and variables > Actions: `APK_KEYSTORE_BASE64` (the text in `echo-duel-upload.b64`), `APK_KEYSTORE_PASSWORD`, `APK_KEY_ALIAS` (`echoduel`).
 3. Back up the `.jks` file and its password outside the repo. Losing the upload key means asking Google support to reset it.
