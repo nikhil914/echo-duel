@@ -83,8 +83,8 @@ The run checks the tag matches `project.godot` and doesn't exist yet, builds and
 signs the APK, then creates the tag on `main` and publishes the GitHub release with
 the APK attached and the notes file as its text. Pushing a `v*` tag by hand does the same.
 
-The workflow signs a release build with the keystore in the `APK_KEYSTORE_BASE64`,
-`APK_KEYSTORE_PASSWORD` and `APK_KEY_ALIAS` secrets. Without them it exports a
+The workflow signs a release build with the keystore in the `RELEASE_KEYSTORE_BASE64`,
+`RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` secrets. Without them it exports a
 debuggable test build (`echo-duel-<version>-debug.apk`, marked as a pre-release)
 signed with a throwaway key, so a build from one run will not install over a build
 from another; uninstall first.
