@@ -56,6 +56,12 @@ Basis: the released bundle asks only for `android.permission.VIBRATE`. There is 
 
 Result on the listing: no data collected, no data shared.
 
+### From the first version after 1.8.1
+
+The Play bundle then includes Google's in-app updates library (`addons/play_update/`). The game still has no internet permission: it asks the Play Store app on the phone, and that app contacts Google. Google says the library collects device metadata, the app version and the installed modules, to find out whether there is an update and how big it is. The data is encrypted, not passed to third parties and deleted after a fixed period ([data safety](https://developer.android.com/guide/playcore/in-app-updates)).
+
+Google leaves the form's answer to the developer. Read that table before you keep **No** above, and update the public privacy page before the version goes out.
+
 ## Advertising ID
 
 No, my app does not use an advertising ID.

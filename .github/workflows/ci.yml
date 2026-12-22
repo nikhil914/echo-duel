@@ -21,7 +21,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -41,5 +41,32 @@ jobs:
           unzip -q /tmp/godot.zip -d ~/godot
           mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
 
+      # Before the first Godot run, which saves this JDK as the one Android exports use.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
       - name: Run tests
         run: GODOT=~/godot/godot tools/test.sh
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and lint the update plugin
+        run: addons/play_update/android/gradlew -p addons/play_update/android --continue testReleaseUnitTest lintRelease assembleRelease
+
+      # Slow, so only on a manual run. Signed with a throwaway key and not kept.
+      - name: Check the Play bundle export
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -fsSL -o /tmp/tpl.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q /tmp/tpl.tpz 'templates/android_*' 'templates/version.txt' -d /tmp/tpl
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest" ~/Android
+          mv /tmp/tpl/templates/* "$dest/"
+          ln -sfn "$ANDROID_HOME" ~/Android/Sdk
+          SKIP_TESTS=1 PLAY_BUILD=check GODOT=~/godot/godot tools/build_release.sh
+          manifest=$(find android/build -path '*merged_manifest*' -name AndroidManifest.xml | head -1)
+          grep -E 'uses-permission|plugin.v2|PlayCore' "$manifest"
+          GODOT=~/godot/godot tools/build_apk.sh build/unsigned.apk
