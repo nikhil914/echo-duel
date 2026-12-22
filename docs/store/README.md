@@ -30,7 +30,7 @@ The version name is `config/version` in `project.godot`. The version code is der
 
 ## The upload key
 
-Not created yet. One key does both jobs: it signs the APK on GitHub and is the Play **upload key** for the bundle.
+Already created and stored in the repo secrets. One key does both jobs: it signs the APK on GitHub and is the Play **upload key** for the bundle.
 
 1. On your own PC (keytool asks for the password, so it is never written down):
 
@@ -45,8 +45,8 @@ Not created yet. One key does both jobs: it signs the APK on GitHub and is the P
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\echo-duel-upload.jks")) | Set-Content -NoNewline echo-duel-upload.b64
    ```
 
-   Use the same password for the key as for the keystore (PKCS12 does this by default). Godot signs the bundle with one password.
-2. Repo Settings > Secrets and variables > Actions: `APK_KEYSTORE_BASE64` (the text in `echo-duel-upload.b64`), `APK_KEYSTORE_PASSWORD`, `APK_KEY_ALIAS` (`echoduel`).
+   For local builds, use the same password for the key as for the keystore (PKCS12 does this by default). Godot signs the bundle with one password.
+2. Repo Settings > Secrets and variables > Actions: `RELEASE_KEYSTORE_BASE64` (the text in `echo-duel-upload.b64`), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` (`echoduel`) and `RELEASE_KEY_PASSWORD` (the same as the keystore password, unless you gave the key its own).
 3. Back up the `.jks` file and its password outside the repo. Losing the upload key means asking Google support to reset it.
 
 The APK signed with this key will not install over an earlier debug test APK: uninstall that one first.
