@@ -201,11 +201,11 @@ func hit(strength: float = 0.5) -> void:
 
 ## A landed hit: an optional white flash, a freeze for `hold` seconds (hit-stop), then
 ## the flinch. The caller decides whether a flash is allowed (see FxPlan.FlashGate).
-func impact(strength: float, hold: float, with_flash: bool) -> void:
+func impact(strength: float, hold: float, with_flash: bool, flash_amount: float = 0.85) -> void:
 	if with_flash and not Ui.reduce_motion():
 		if _flash_tween != null:
 			_flash_tween.kill()
-		flash = 0.85
+		flash = flash_amount
 		_flash_tween = create_tween()
 		_flash_tween.tween_interval(maxf(0.04, hold))
 		_flash_tween.tween_property(self, "flash", 0.0, 0.12)
@@ -238,7 +238,39 @@ func block() -> void:
 	_settle(t, 0.22)
 
 
-## Hands up and a glow: for Charge, Hush and other self-spells.
+## A finger to the lips, leaning in a little: for Hush.
+func hush() -> void:
+	if defeated:
+		return
+	var t: Tween = _start(Mood.FOCUS)
+	if Ui.reduce_motion():
+		t.tween_interval(0.35)
+		t.tween_callback(func() -> void: mood = Mood.NORMAL)
+		return
+	# The free hand goes up to the mouth; the prop stays where it is.
+	var left: bool = _prop_side() > 0.0
+	t.set_parallel(true)
+	t.tween_property(self, "hand_l" if left else "hand_r", Vector2(0.54 if left else -0.54, -0.36), 0.12).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "tilt", 0.07 if left else -0.07, 0.12)
+	t.tween_property(self, "zoom", 1.04, 0.12)
+	t.set_parallel(false)
+	t.tween_interval(0.24)
+	_settle(t, 0.26)
+
+
+## Slides in from off to one side (dir -1 left, +1 right) over `time` seconds.
+func slide_in(dir: float, time: float) -> void:
+	var t: Tween = _start(Mood.FOCUS)
+	if Ui.reduce_motion():
+		t.tween_interval(time)
+		t.tween_callback(func() -> void: mood = Mood.NORMAL)
+		return
+	shift = Vector2(1.3 * dir, 0.0)
+	t.tween_property(self, "shift", Vector2.ZERO, time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func() -> void: mood = Mood.NORMAL)
+
+
+## Hands up and a glow: for Charge and other self-spells.
 func cast(tint: Color = Color.TRANSPARENT) -> void:
 	if defeated:
 		return

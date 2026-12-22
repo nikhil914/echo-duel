@@ -25,10 +25,15 @@ const HOLD_PER_POINT: float = 0.008
 const HOLD_MAX: float = 0.12
 const HOLD_MAX_FAST: float = 0.05
 const PIERCE_HOLD: float = 0.6
+## With this many landed attacks in a round, the last one gets a bigger beat.
+const FINALE_AT: int = 3
+const FINALE_HOLD: float = 1.5
 
 
-## Builds the beats for events. Each beat: {"event", "start", "impact", "hold"}, in
-## seconds from the start of the replay. Instant has no beats.
+## Builds the beats for events. Each beat: {"event", "start", "impact", "hold",
+## "resonant", "finale", "ghost"}, times in seconds from the start of the replay.
+## Ghost means an echo is acted out by its see-through copy (Normal speed only).
+## Instant has no beats.
 static func build(events: Array[Dictionary], speed: int, still: bool = false) -> Array[Dictionary]:
 	var beats: Array[Dictionary] = []
 	if speed == Speed.INSTANT:
@@ -37,10 +42,12 @@ static func build(events: Array[Dictionary], speed: int, still: bool = false) ->
 	var gaps: Array[float] = []
 	var holds: Array[float] = []
 	var total: float = 0.0
-	for e: Dictionary in events:
+	var marks: Array[Dictionary] = accents(events)
+	for i: int in events.size():
+		var e: Dictionary = events[i]
 		var lead: float = lead_for(e)
 		var gap: float = GAP_CANCELLED if e["cancelled"] else GAP
-		var h: float = 0.0 if still else hold_for(e, speed)
+		var h: float = 0.0 if still else hold_for(e, speed, bool(marks[i]["finale"]))
 		leads.append(lead)
 		gaps.append(gap)
 		holds.append(h)
@@ -56,7 +63,11 @@ static func build(events: Array[Dictionary], speed: int, still: bool = false) ->
 	for i: int in events.size():
 		var start: float = t
 		var impact: float = start + leads[i] * squeeze * scale
-		beats.append({"event": i, "start": start, "impact": impact, "hold": holds[i]})
+		beats.append({
+			"event": i, "start": start, "impact": impact, "hold": holds[i],
+			"resonant": marks[i]["resonant"], "finale": marks[i]["finale"],
+			"ghost": bool(events[i]["echo"]) and speed == Speed.NORMAL and not still,
+		})
 		t = impact + holds[i] + gaps[i] * squeeze * scale
 	return beats
 
@@ -80,14 +91,45 @@ static func lead_for(e: Dictionary) -> float:
 	return LEAD_SELF
 
 
+## Resonance and the finale for each event, as {"resonant", "finale"}. An effect
+## resonates when its side's played card and an echo of the same kind both fire this
+## round; the later of the two carries it. With FINALE_AT or more landed attacks in the
+## round, the last one is the finale.
+static func accents(events: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var landed: int = 0
+	var last: int = -1
+	for i: int in events.size():
+		var e: Dictionary = events[i]
+		var resonant: bool = false
+		if not e["cancelled"]:
+			for j: int in i:
+				var f: Dictionary = events[j]
+				if not f["cancelled"] and f["side"] == e["side"] and f["kind"] == e["kind"] and bool(f["echo"]) != bool(e["echo"]):
+					resonant = true
+					break
+			if is_attack(int(e["kind"])) and int(e["amount"]) > 0:
+				landed += 1
+				last = i
+		out.append({"resonant": resonant, "finale": false})
+	if landed >= FINALE_AT:
+		out[last]["finale"] = true
+	return out
+
+
+static func is_attack(kind: int) -> bool:
+	return kind == CardDef.Kind.STRIKE or kind == CardDef.Kind.PIERCE or kind == CardDef.Kind.DRAIN
+
+
 ## Freeze on impact: only attacks that land damage, longer for bigger hits.
-static func hold_for(e: Dictionary, speed: int) -> float:
+static func hold_for(e: Dictionary, speed: int, finale: bool = false) -> float:
 	if e["cancelled"] or int(e["amount"]) <= 0:
 		return 0.0
 	var kind: int = int(e["kind"])
-	if kind != CardDef.Kind.STRIKE and kind != CardDef.Kind.PIERCE and kind != CardDef.Kind.DRAIN:
+	if not is_attack(kind):
 		return 0.0
-	var h: float = minf(HOLD_MAX, HOLD_BASE + HOLD_PER_POINT * float(e["amount"]))
+	var cap: float = HOLD_MAX * (FINALE_HOLD if finale else 1.0)
+	var h: float = minf(cap, HOLD_BASE + HOLD_PER_POINT * float(e["amount"]) * (FINALE_HOLD if finale else 1.0))
 	if kind == CardDef.Kind.PIERCE:
 		h *= PIERCE_HOLD
 	if speed == Speed.FAST:
