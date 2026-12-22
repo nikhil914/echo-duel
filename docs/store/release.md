@@ -7,7 +7,7 @@
 - [x] Version name and code both come from `config/version` in `project.godot`.
 - [ ] Create the upload key and add the three `APK_*` secrets (see [README.md](README.md)).
 - [x] Privacy policy page published: https://nikhil914.github.io/echo-duel/privacy/
-- [ ] Build the bundle: Actions > Release > Run workflow on `main` with the tag left empty (`v1.7.0` already exists), then download the `echo-duel-aab` artifact. Or run `tools/build_release.sh` locally.
+- [ ] Build the bundle: Actions > Release > Run workflow on `main` with the tag `v1.8.0`, then download `echo-duel-1.8.0.aab` from the release. Or run `tools/build_release.sh` locally.
 
 ## What the build declares
 
