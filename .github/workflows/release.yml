@@ -10,13 +10,15 @@ on:
         description: "Release tag, e.g. v1.1.0. Leave empty to only build the APK."
         required: false
         default: ""
+      play_upload:
+        description: "Upload the bundle to Google Play internal testing"
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-permissions:
-  contents: write
 
 env:
   GODOT_VERSION: 4.6.3
@@ -26,13 +28,23 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
       - name: Check release tag
         env:
           INPUT_TAG: ${{ inputs.tag }}
+          PLAY_UPLOAD: ${{ inputs.play_upload }}
         run: |
+          project=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
+          echo "VERSION_NAME=$project" >> "$GITHUB_ENV"
+          if [ "$PLAY_UPLOAD" = true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run Play uploads from main"
+            exit 1
+          fi
           tag=$INPUT_TAG
           if [ "$GITHUB_REF_TYPE" = tag ]; then tag=$GITHUB_REF_NAME; fi
           if [ -z "$tag" ]; then
@@ -44,7 +56,6 @@ jobs:
             exit 1
           fi
           version=${tag#v}
-          project=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
           if [ "$project" != "$version" ]; then
             echo "::error::project.godot says $project but the tag is $tag"
             exit 1
@@ -194,6 +205,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::$TAG is already published, leaving it as it is"
+            exit 0
+          fi
           notes="docs/releases/$TAG.md"
           title="Echo Duel $VERSION"
           if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
@@ -210,3 +225,39 @@ jobs:
           files=("$APK")
           if [ "$BUILD" = release ] && [ -n "${AAB:-}" ]; then files+=("$AAB"); fi
           gh release create "$TAG" "${files[@]}" --target "$GITHUB_SHA" --title "$title" "$@"
+          echo "NEW_RELEASE=true" >> "$GITHUB_ENV"
+
+      # Setup and retries: docs/store/play-upload.md
+      - name: Check Play upload
+        id: play
+        if: env.NEW_RELEASE == 'true' || inputs.play_upload
+        env:
+          PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          ACCOUNT: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          if [ "$BUILD" != release ] || [ -z "${AAB:-}" ]; then
+            echo "::warning::No bundle signed with the upload key, skipping the Play upload"
+          elif [ -z "$PROVIDER" ] || [ -z "$ACCOUNT" ]; then
+            echo "::warning::GCP_WORKLOAD_IDENTITY_PROVIDER or PLAY_SERVICE_ACCOUNT is not set, skipping the Play upload"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sign in to Google Cloud
+        id: gcp
+        if: steps.play.outputs.ready == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+
+      - name: Upload to Play internal testing
+        if: steps.play.outputs.ready == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.gcp.outputs.credentials_file_path }}
+          packageName: com.redbrickdev.echoduel
+          releaseFiles: ${{ env.AAB }}
+          releaseName: ${{ env.VERSION_NAME }}
+          track: internal
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
