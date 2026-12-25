@@ -8,6 +8,7 @@ One ordered checklist for putting Echo Duel on Google Play. Package `com.redbric
 | [app-content.md](app-content.md) | Answers for every App content form, with the reason for each |
 | [release-notes.md](release-notes.md) | Release notes for the first Play release |
 | [graphics/](graphics) | Icon, feature graphic, six phone screenshots |
+| [play-upload.md](play-upload.md) | Automatic upload to internal testing: setup, releases, retries |
 | [video-shot-list.md](video-shot-list.md) | Plan for an optional store video |
 
 Privacy policy: https://nikhil914.github.io/echo-duel/privacy/
@@ -36,6 +37,8 @@ Privacy policy: https://nikhil914.github.io/echo-duel/privacy/
 7. [ ] **Production release.** Production > Create new release, add the tested bundle from the library (or upload it, accepting Play App Signing), paste [release-notes.md](release-notes.md), choose countries and send for review.
 
 ### Every later upload
+
+A new release also goes to internal testing on its own once [play-upload.md](play-upload.md) is set up.
 
 - [ ] Raise `config/version` in `project.godot`. The version code comes from it (1.8.1 becomes 10801) and must be higher than any code already uploaded.
 - [ ] Set the same version in both presets in `export_presets.cfg`, and raise the **Android** preset's own code by one.
