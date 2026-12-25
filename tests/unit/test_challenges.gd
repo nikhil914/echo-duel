@@ -36,6 +36,21 @@ func test_gauntlet_rivals_are_five_beaten_levels_easiest_first() -> void:
 	assert_eq(Gauntlet.rivals(7, 30), Gauntlet.rivals(7, 30))
 
 
+func test_first_runs_are_shorter_until_one_is_cleared() -> void:
+	assert_eq(Gauntlet.length(0), Gauntlet.FIRST_LENGTH)
+	assert_eq(Gauntlet.length(2), Gauntlet.FIRST_LENGTH)
+	assert_eq(Gauntlet.length(3), Gauntlet.LENGTH)
+	assert_eq(Gauntlet.rivals(7, 10, Gauntlet.FIRST_LENGTH).size(), 3)
+	assert_eq(Gauntlet.pay(3, 3), 95, "a short clear pays the bonus")
+	assert_eq(Gauntlet.pay(3), 45)
+
+
+func test_a_win_gives_health_back() -> void:
+	assert_eq(Gauntlet.rest(5, 30), 5 + Gauntlet.REST)
+	assert_eq(Gauntlet.rest(-3, 30), Gauntlet.REST, "won while down")
+	assert_eq(Gauntlet.rest(29, 30), 30)
+
+
 func test_gauntlet_opens_after_ten_rivals() -> void:
 	assert_false(Gauntlet.is_open(9))
 	assert_true(Gauntlet.is_open(10))

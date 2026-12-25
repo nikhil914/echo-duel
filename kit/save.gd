@@ -350,8 +350,8 @@ func gauntlet_best() -> int:
 
 
 ## Ends a run with this many wins, pays its Shards and keeps the best. Returns the Shards paid.
-func end_gauntlet(wins: int) -> int:
-	var n: int = Gauntlet.pay(wins)
+func end_gauntlet(wins: int, count: int = Gauntlet.LENGTH) -> int:
+	var n: int = Gauntlet.pay(wins, count)
 	data["gauntlet"] = {}
 	data["gauntlet_best"] = maxi(gauntlet_best(), wins)
 	data["shards"] = shards() + n

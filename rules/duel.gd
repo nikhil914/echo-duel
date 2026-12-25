@@ -309,11 +309,18 @@ func _apply_drain() -> void:
 		_drained[i] = 0
 
 
+## Who wins when both sides fall in the same round: the one less far below zero.
+static func closer_down(hp_a: int, hp_b: int) -> int:
+	if hp_a == hp_b:
+		return DRAW
+	return 0 if hp_a > hp_b else 1
+
+
 func _check_winner() -> void:
 	var down_a: bool = sides[0].is_down()
 	var down_b: bool = sides[1].is_down()
 	if down_a and down_b:
-		winner = DRAW
+		winner = closer_down(sides[0].hp, sides[1].hp)
 	elif down_a:
 		winner = 1
 	elif down_b:
