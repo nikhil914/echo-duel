@@ -99,6 +99,18 @@ checklist are in [docs/store/](docs/store/README.md). The bundle comes from the
 **Android Play** preset (Gradle, AAB, target SDK 36) via `tools/build_release.sh`
 or the Release workflow. Privacy policy: https://nikhil914.github.io/echo-duel/privacy/
 
+## App updates
+
+The Play build offers newer versions on the title screen through Google Play in-app
+updates. `kit/app_updater.gd` is the interface, `kit/play_updater.gd` talks to the
+Android plugin in `addons/play_update/`, and `tools/build_release.sh` builds that plugin
+before the bundle. The GitHub APK has no plugin and never prompts. To run the plugin's
+own tests and lint (needs JDK 17 and an Android SDK):
+
+```sh
+addons/play_update/android/gradlew -p addons/play_update/android testReleaseUnitTest lintRelease
+```
+
 ## Licenses
 
 See [third_party/LICENSES.md](third_party/LICENSES.md).

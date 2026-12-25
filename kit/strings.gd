@@ -262,12 +262,23 @@ const REPLAY_TUTORIAL: String = "Replay first duel tips"
 const TUTORIAL_RESET: String = "Tips will show in your next duel."
 const CREDITS: String = "Credits"
 const PRIVACY: String = "Privacy"
-const PRIVACY_TEXT: String = "Echo Duel works fully offline. It has no ads, no accounts and no analytics, and it sends nothing over the network. Your progress and settings stay on this device and are removed when you uninstall the game."
+const PRIVACY_TEXT: String = "Echo Duel works fully offline. It has no ads, no accounts and no analytics, and it sends nothing over the network itself. In the Google Play version, the Play Store checks for a newer version of the game and downloads it if you agree. Your progress and settings stay on this device and are removed when you uninstall the game."
 const CREDITS_LINES: Array[String] = [
 	"Design, code, card art and sound are original to Echo Duel.",
 	"Fredoka font by The Fredoka Project Authors, SIL Open Font License 1.1.",
 	"Built with the Godot Engine, MIT license.",
 ]
+
+# App updates
+const UPDATE_TITLE: String = "Update available"
+const UPDATE_TEXT: String = "A newer version of Echo Duel is ready to download. You can keep playing while it does."
+const UPDATE: String = "Update"
+const UPDATE_LATER: String = "Later"
+const UPDATE_READY_TITLE: String = "Update ready"
+const UPDATE_READY_TEXT: String = "The new version is downloaded. The game closes to install it, and your progress is kept."
+const UPDATE_RESTART: String = "Restart to update"
+const UPDATE_FAILED_TITLE: String = "Update didn't finish"
+const UPDATE_FAILED_TEXT: String = "Check your connection and try again, or carry on with this version."
 
 # How to play
 const HOW_TO: Array[String] = [

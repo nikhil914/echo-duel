@@ -17,6 +17,11 @@ var _after_avatar: Callable
 var _deck_back: Callable
 ## "ladder", "gauntlet" or "daily": what the duel on screen counts for.
 var _mode: String = "ladder"
+var _updater: AppUpdater
+## "Later" on a downloaded update lasts until the game is next opened or resumed.
+var _restart_later: bool = false
+## An immediate update that was cancelled or failed is not opened again in this run.
+var _immediate_stopped: bool = false
 
 
 func app_title() -> String:
@@ -72,7 +77,93 @@ func _on_motion_changed() -> void:
 		_rings.set_process(true)
 
 
+func _ready() -> void:
+	super()
+	use_updater(_make_updater())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and _updater != null:
+		_restart_later = false
+		_updater.check()
+
+
+# --- App updates --------------------------------------------------------------------
+
+## Only the Play build has the plugin.
+func _make_updater() -> AppUpdater:
+	if Engine.has_singleton(PlayUpdater.PLUGIN):
+		return PlayUpdater.new(Engine.get_singleton(PlayUpdater.PLUGIN))
+	return AppUpdater.new()
+
+
+func use_updater(updater: AppUpdater) -> void:
+	_updater = updater
+	_updater.changed.connect(_on_update_changed)
+	_updater.declined.connect(_on_update_declined)
+	_updater.check()
+
+
+func _on_update_changed() -> void:
+	if _updater.state == AppUpdater.State.FAILED and _updater.immediate:
+		_immediate_stopped = true
+	_offer_update()
+
+
+func _on_update_declined() -> void:
+	if _updater.immediate:
+		_immediate_stopped = true
+	else:
+		_hide_update()
+
+
+func _hide_update() -> void:
+	Save.set_value("update_later", UpdateLater.make(_updater.version, int(Time.get_unix_time_from_system())))
+
+
+## Updates are only ever offered on the title screen, and never over another sheet.
+func _offer_update() -> void:
+	if _updater == null or _screen != "title" or _overlay != null:
+		return
+	match _updater.state:
+		AppUpdater.State.AVAILABLE when _updater.immediate:
+			if not _immediate_stopped:
+				_updater.start()
+		AppUpdater.State.AVAILABLE:
+			if not UpdateLater.hides(Save.get_value("update_later"), _updater.version, int(Time.get_unix_time_from_system())):
+				_update_sheet(Strings.UPDATE_TITLE, Strings.UPDATE_TEXT, Strings.UPDATE, _updater.start, _hide_update)
+		AppUpdater.State.READY_TO_INSTALL:
+			if not _restart_later:
+				_update_sheet(Strings.UPDATE_READY_TITLE, Strings.UPDATE_READY_TEXT, Strings.UPDATE_RESTART, _updater.install,
+					func() -> void: _restart_later = true)
+		AppUpdater.State.FAILED:
+			_update_sheet(Strings.UPDATE_FAILED_TITLE, Strings.UPDATE_FAILED_TEXT, Strings.TRY_AGAIN, _updater.start, _hide_update)
+
+
+## The back button counts as Later.
+func _update_sheet(title: String, text: String, action: String, on_action: Callable, on_later: Callable) -> void:
+	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
+	box.add_child(Ui.heading(title, Ui.FONT_TITLE))
+	box.add_child(Ui.label(text, Ui.FONT, Ui.TEXT))
+	box.add_child(Ui.gap(Ui.SPACE_XS))
+	var go: Button = Ui.button(action, func() -> void:
+		_close_overlay()
+		on_action.call())
+	box.add_child(go)
+	var later: Callable = func() -> void:
+		_close_overlay()
+		on_later.call()
+	box.add_child(Ui.button(Strings.UPDATE_LATER, later, 0.0, Ui.Style.QUIET))
+	_show_overlay(box).set_meta("later", later)
+	go.grab_focus.call_deferred()
+
+
 # --- Title --------------------------------------------------------------------------
+
+func show_title() -> void:
+	super()
+	_offer_update()
+
 
 func title_extras(box: VBoxContainer) -> void:
 	_mode = "ladder"
@@ -413,6 +504,9 @@ func _leave_game() -> void:
 
 
 func go_back() -> void:
+	if _overlay != null and _overlay.has_meta("later"):
+		(_overlay.get_meta("later") as Callable).call()
+		return
 	if _overlay == null:
 		match _screen:
 			"how_to":

@@ -32,6 +32,7 @@ const DEFAULTS: Dictionary = {
 	"daily_streak": 0,
 	"daily_pick_day": -1,
 	"daily_pick": 0,
+	"update_later": {},
 }
 
 var path: String = PATH
@@ -79,6 +80,8 @@ static func migrate(old: Dictionary) -> Dictionary:
 		d["power_levels"] = {}
 	if not d.get("gauntlet", {}) is Dictionary:
 		d["gauntlet"] = {}
+	if not d.get("update_later", {}) is Dictionary:
+		d["update_later"] = {}
 	for key: String in ["gauntlet_best", "daily_won", "daily_streak", "daily_pick_day", "daily_pick"]:
 		var v: Variant = d.get(key, DEFAULTS[key])
 		d[key] = int(v) if (v is int or v is float) else int(DEFAULTS[key])
