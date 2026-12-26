@@ -50,7 +50,7 @@ Play Console only accepts tags from its own list, which Google does not publish.
 
 ## Contact details
 
-- Email: your developer contact email (required, shown publicly; the privacy policy sends questions here)
+- Email: redbrickdev914@gmail.com (required, shown publicly, also used for player feedback)
 - Website (optional): https://nikhil914.github.io/
 - Privacy policy URL: https://nikhil914.github.io/echo-duel/privacy/
 

@@ -22,7 +22,7 @@ Basis: no login or paid content. Later chapters, powers and challenges open by p
 
 ## Content rating (IARC questionnaire)
 
-- Email for the rating certificate: your contact email
+- Email for the rating certificate: redbrickdev914@gmail.com
 - Category: Game
 - Violence: **Yes, mild fantasy violence.** Stylised duelists hold swords and staffs, cards take health off a bar, and a knocked-out duelist's portrait breaks apart into rings (`view/duel_view.gd`). There is no blood, gore or realistic injury.
 - Fear or horror: No
