@@ -6,3 +6,5 @@ build/
 *.jks
 *.b64
 /android/
+.gradle/
+/addons/play_update/bin/

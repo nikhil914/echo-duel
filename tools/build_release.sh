@@ -94,6 +94,10 @@ if [ "${SKIP_TESTS:-}" != 1 ]; then
   GODOT="$GODOT" tools/test.sh
 fi
 
+# The export picks up the in-app update plugin from addons/play_update/bin.
+addons/play_update/android/gradlew -q -p addons/play_update/android assembleRelease
+test -s addons/play_update/bin/play_update.aar
+
 mkdir -p "$(dirname "$out")"
 rm -f "$out"
 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true

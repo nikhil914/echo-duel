@@ -43,6 +43,7 @@ A new release also goes to internal testing on its own once [play-upload.md](pla
 - [ ] Raise `config/version` in `project.godot`. The version code comes from it (1.8.1 becomes 10801) and must be higher than any code already uploaded.
 - [ ] Set the same version in both presets in `export_presets.cfg`, and raise the **Android** preset's own code by one.
 - [ ] Add `docs/releases/v<version>.md`, then run the Release workflow on `main` with the tag `v<version>`.
+- [ ] Decide the update priority. `inAppUpdatePriority` (0 to 5) is set per release through the Play Developer API, not in Play Console, cannot be changed after rollout and defaults to 0. At 4 or 5 the game opens Play's full-screen update instead of its own prompt.
 - [ ] Check the bundle's signer: `keytool -printcert -jarfile echo-duel-<version>.aab` must show the SHA-256 below.
 - [ ] If the game gains network access, ads, analytics or purchases, update [app-content.md](app-content.md), the Play forms and the privacy policy first.
 
