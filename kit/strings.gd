@@ -192,13 +192,14 @@ const DAILY_STREAK: String = "Streak: %d days"
 const DAILY_PLAY: String = "Play the daily duel"
 const DAILY_AGAIN: String = "Play it again"
 const GAUNTLET: String = "Gauntlet"
-const GAUNTLET_NOTE: String = "%d rivals you have beaten, one after another, and your health carries over. After each win, take a new card, a card level or %d health, for this run only. %d Shards per win, %d more for clearing it."
+const GAUNTLET_NOTE: String = "%d rivals you have beaten, one after another, and your health carries over. Each win gives back %d health, then you take a new card, a card level or %d health, for this run only. %d Shards per win, %d more for clearing it."
 const GAUNTLET_BEST: String = "Best run: %d of %d"
 const GAUNTLET_LOCKED: String = "Opens after rival %d"
 const GAUNTLET_START: String = "Start a run"
-const GAUNTLET_CONTINUE: String = "Duel rival %d of 5"
+const GAUNTLET_CONTINUE: String = "Duel rival %d of %d"
 const GAUNTLET_STEP: String = "%d of %d beaten · %d HP"
 const GAUNTLET_CLEARED: String = "Gauntlet cleared!"
+const GAUNTLET_LONGER: String = "Runs are now %d rivals long."
 const GAUNTLET_OVER: String = "Run over: %d of %d beaten"
 const BOON_HEAD: String = "Take one for this run"
 const BOON_CARD: String = "New card: %s"
@@ -212,6 +213,8 @@ const STAT_ROUNDS: String = "Rounds"
 const STAT_HP: String = "HP left"
 const STAT_DEALT: String = "Damage dealt"
 const WON_IN: String = "Won in %d rounds with %d HP left."
+const WON_CLOSER: String = "You both fell in round %d, but %s fell further."
+const LOST_CLOSER: String = "You both fell in round %d, but you fell further."
 const LOST_HP: String = "%s won with %d HP left."
 const LOST_ROUNDS: String = "Out of rounds. %s kept more health."
 const DRAW_DOWN: String = "Both of you fell in round %d."
@@ -276,6 +279,7 @@ const HOW_TO: Array[String] = [
 	"Then it echoes: for the next 3 rounds it fires again at its right number. The dots on an echo show how many times it has left.",
 	"All echoes fire every round, so a weak card now can win the next three.",
 	"Each round goes Hush, Guard, Break, Charge, attacks, then Mend. Guard and charge last one round.",
+	"If you both fall in the same round, the one further below zero loses.",
 ]
 const CARD_KINDS: String = "Card kinds"
 

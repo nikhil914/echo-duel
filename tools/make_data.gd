@@ -73,7 +73,7 @@ const RIVALS: Array = [
 		["bastion", "bastion", "brace", "siphon", "siphon", "leech", "needle", "slash"]],
 	["ember", "Ember", "Queen of Cinders", 28, S.BRAWLER, 0.8, "#ff8a50", "wildfire",
 		["wildfire", "slash", "jab", "jab", "jab", "mirror", "patch", "patch"]],
-	["last_echo", "The Last Echo", "Keeper of Rounds", 30, S.PLANNER, 0.9, "#e0e0ff", "",
+	["last_echo", "The Last Echo", "Keeper of Rounds", 29, S.PLANNER, 0.7, "#e0e0ff", "",
 		["storm", "slow_fuse", "surge", "hush", "shatter", "mirror", "patch", "leech", "needle", "slash"]],
 ]
 

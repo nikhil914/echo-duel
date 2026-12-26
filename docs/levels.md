@@ -23,8 +23,9 @@ hand-editing a hundred entries.
   intro, and a "chapter cleared" line on the first win.
 - Bosses of chapters 1 to 4 add a card to your deck (Mirror Ward, Bastion, Siphon,
   Silence), on top of the 7 cards the original rivals give.
-- Levels 1-8 are the original rivals, unchanged and at the same index, so stars in an
-  existing save stay on the same rivals and level 9 opens for anyone who beat level 8.
+- Levels 1-8 are the original rivals at the same index (level 8 was softened in the reward
+  retune below), so stars in an existing save stay on the same rivals and level 9 opens for
+  anyone who beat level 8.
 
 ## Twists
 
@@ -59,9 +60,10 @@ New rivals are built in `tools/make_data.gd` from three parts:
 an expert bot (the planner AI at full skill) and searches for the settings that put
 the bot's win rate on the target curve:
 
-- a chapter opens near 85% (chapter 2) down to about 57% (chapter 10),
+- chapter 1 ends at 72% and 65% on its two tuned levels,
+- a chapter opens near 90% (chapter 2) down to about 66% (chapter 10),
 - dips and recovers through the chapter,
-- and bottoms out at its boss, from about 45% down to about 25% for the final rival.
+- and bottoms out at its boss, from about 52% down to about 32% for the final rival.
 
 It moves health first. If a rival is still too easy at its health cap it upgrades
 the deck; if it is still too hard at the health floor it uses a plainer deck and only
@@ -124,3 +126,26 @@ left late decks with one or two attacks and made level 64 a 10% wall. Retuned ag
 distance from the target is 0.044 and mean rival health 28.7. Nine levels sit easier than their
 target at the health cap (rivals 36, 48, 61, 63, 70, 74, 88, 89 and 99, most of them slow
 "wall" or "leech" rivals with a lower cap); none is harder than its target by more than 0.13.
+
+## Stars, double knockouts and the reward retune
+
+Three changes make good play pay off more often. Figures are the expert bot without Echo Powers
+over all 100 levels.
+
+- **Stars:** two stars need 20% health left and three need 40% (30% and 60% before). The bot
+  earns three stars in 23% of its wins, up from 9%.
+- **Double knockouts:** when both sides fall in the same round, the one further below zero loses.
+  Only an exact tie is a draw. Draws fall from 20% of duels to 3%.
+- **Curve:** the targets moved up by 5 to 23 points and levels 9 to 100 were retuned to them. The
+  Last Echo on level 8 went from 30 health and 0.9 skill to 29 and 0.7. The bot wins 77%, 75%,
+  75% and 64% on levels 7 to 10, and 65% over the whole ladder (59% before).
+
+Outliers: Thunderhead (80) sits about 14 points harder than its target, Squall (74) 13. Rivals 36,
+61, 63, 70, 88, 89, 99 and a few others sit easier than theirs, most at their health cap.
+
+## Gauntlet
+
+A run is three rivals until the first clear and five from then on. Each win gives back 14 health
+(`Gauntlet.REST`) before the boon. The bot, healing when low and levelling a card otherwise,
+clears 31% of first runs with 10 rivals beaten, and 45% and 31% of full runs with 40 and 100
+beaten (80 runs each).

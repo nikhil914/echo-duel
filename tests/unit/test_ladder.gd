@@ -39,3 +39,11 @@ func test_deck_for_level_grows_by_one() -> void:
 		var deck: PackedStringArray = ladder.deck_for_level(level)
 		assert_eq(deck.size(), ladder.player_deck.size() + level)
 		assert_eq(deck[deck.size() - 1], ladder.rivals[level - 1].reward)
+
+
+func test_stars_follow_health_left() -> void:
+	assert_eq(ladder.stars_for(12, 30), 3)
+	assert_eq(ladder.stars_for(11, 30), 2)
+	assert_eq(ladder.stars_for(6, 30), 2)
+	assert_eq(ladder.stars_for(5, 30), 1)
+	assert_eq(ladder.stars_for(-2, 30), 1, "a win while down")

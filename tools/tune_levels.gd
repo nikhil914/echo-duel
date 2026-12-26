@@ -22,9 +22,9 @@ static func target(level: int) -> float:
 	var c: int = level / LadderDef.CHAPTER_SIZE
 	var p: int = level % LadderDef.CHAPTER_SIZE
 	if c == 0:
-		return 0.6 if p == 8 else 0.42
-	var start: float = 0.85 - 0.035 * (c - 1)
-	var boss: float = 0.45 - 0.025 * (c - 1)
+		return 0.72 if p == 8 else 0.65
+	var start: float = 0.9 - 0.03 * (c - 1)
+	var boss: float = 0.52 - 0.025 * (c - 1)
 	return start - (start - boss) * SLOT_SHAPE[p]
 
 
