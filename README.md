@@ -13,8 +13,8 @@ deck of 10 to 12 cards from everything you own (`rules/deck_rules.gd`). Duels pa
 level your cards up to 3, and rivals level theirs as the ladder climbs (`rules/card_levels.gd`).
 Chapters 5 to 10 add 12 cards, some with their own rules (Crescendo, Overtone,
 Muffle, Feedback, Resound). One Echo Power per duel (Amplify, Freeze or Rewind) charges as your echoes fire
-(`rules/echo_power.gd`). Challenges hold a daily duel and the Gauntlet, a run of five
-beaten rivals with health carried over (`rules/daily_duel.gd`, `rules/gauntlet.gd`).
+(`rules/echo_power.gd`). Challenges hold a daily duel and the Gauntlet, a run of
+beaten rivals with health carried over, three until the first clear and five after (`rules/daily_duel.gd`, `rules/gauntlet.gd`).
 
 ## Layout
 

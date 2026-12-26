@@ -718,7 +718,9 @@ func results_body(won: bool, stars: int, text: String) -> Control:
 		row.accessibility_name = Strings.STARS_TOTAL % [stars, 3]
 		box.add_child(row)
 		_fill_stars(row, stars)
-		if not info.is_empty():
+		if bool(info.get("both_down", false)):
+			box.add_child(Ui.label(text, Ui.FONT_SMALL, Ui.TEXT))
+		elif not info.is_empty():
 			box.add_child(_stats(info))
 		if lv.boss and bool(info.get("first_win", false)):
 			box.add_child(Ui.label(Strings.CHAPTER_CLEARED % Strings.CHAPTER_NAMES[lv.chapter], Ui.FONT_SMALL, Ui.GOLD))
@@ -1068,22 +1070,23 @@ func show_challenges() -> void:
 	var gaunt: PanelContainer = Ui.panel(Ui.PANEL, Ui.RADIUS_S)
 	var gbox: VBoxContainer = Ui.vbox(Ui.SPACE_XS)
 	gbox.add_child(Ui.tag(Strings.GAUNTLET, Ui.FONT, Ui.GOLD, 650))
-	var gnote: Label = Ui.label(Strings.GAUNTLET_NOTE % [Gauntlet.LENGTH, Gauntlet.HEAL, Gauntlet.PAY_PER_WIN, Gauntlet.CLEAR_BONUS], Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	var run: Dictionary = Save.gauntlet()
+	var count: int = (run["rivals"] as Array).size() if run.has("rivals") else Gauntlet.length(Save.gauntlet_best())
+	var gnote: Label = Ui.label(Strings.GAUNTLET_NOTE % [count, Gauntlet.REST, Gauntlet.HEAL, Gauntlet.PAY_PER_WIN, Gauntlet.CLEAR_BONUS], Ui.FONT_CAPTION, Ui.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
 	gnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gbox.add_child(gnote)
-	gbox.add_child(Ui.label(Strings.GAUNTLET_BEST % [Save.gauntlet_best(), Gauntlet.LENGTH], Ui.FONT_CAPTION, Ui.GOLD, HORIZONTAL_ALIGNMENT_LEFT))
+	gbox.add_child(Ui.label(Strings.GAUNTLET_BEST % [Save.gauntlet_best(), maxi(count, Save.gauntlet_best())], Ui.FONT_CAPTION, Ui.GOLD, HORIZONTAL_ALIGNMENT_LEFT))
 	if not Gauntlet.is_open(Save.rivals_beaten()):
 		gbox.add_child(Ui.label(Strings.GAUNTLET_LOCKED % Gauntlet.OPEN_AFTER, Ui.FONT_SMALL, Ui.MUTED))
 	else:
-		var run: Dictionary = Save.gauntlet()
 		if run.is_empty():
 			gbox.add_child(Ui.button(Strings.GAUNTLET_START, _start_gauntlet, 0.0, Ui.Style.SECONDARY))
 		elif bool(run.get("boon_pending", false)):
-			gbox.add_child(Ui.label(Strings.GAUNTLET_STEP % [int(run["step"]), Gauntlet.LENGTH, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
+			gbox.add_child(Ui.label(Strings.GAUNTLET_STEP % [int(run["step"]), count, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
 			gbox.add_child(_boon_picker(run))
 		else:
-			gbox.add_child(Ui.label(Strings.GAUNTLET_STEP % [int(run["step"]), Gauntlet.LENGTH, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
-			gbox.add_child(Ui.button(Strings.GAUNTLET_CONTINUE % (int(run["step"]) + 1), _next_gauntlet_duel, 0.0, Ui.Style.PRIMARY))
+			gbox.add_child(Ui.label(Strings.GAUNTLET_STEP % [int(run["step"]), count, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
+			gbox.add_child(Ui.button(Strings.GAUNTLET_CONTINUE % [int(run["step"]) + 1, count], _next_gauntlet_duel, 0.0, Ui.Style.PRIMARY))
 	gaunt.add_child(Ui.margin(gbox, Ui.SPACE_S))
 	list.add_child(gaunt)
 
@@ -1095,7 +1098,7 @@ func show_challenges() -> void:
 
 func _start_gauntlet() -> void:
 	var seed_value: int = int(Time.get_unix_time_from_system()) % 1000000
-	var picks: PackedInt32Array = Gauntlet.rivals(seed_value, Save.rivals_beaten())
+	var picks: PackedInt32Array = Gauntlet.rivals(seed_value, Save.rivals_beaten(), Gauntlet.length(Save.gauntlet_best()))
 	Save.set_gauntlet({
 		"seed": seed_value,
 		"rivals": Array(picks),
@@ -1176,17 +1179,21 @@ func _on_finished(won: bool, stars: int, text: String) -> void:
 	else:
 		var run: Dictionary = Save.gauntlet()
 		var step: int = int(run.get("step", 0))
-		if won and step + 1 < Gauntlet.LENGTH:
+		var count: int = (run["rivals"] as Array).size() if run.has("rivals") else Gauntlet.LENGTH
+		if won and step + 1 < count:
 			run["step"] = step + 1
-			run["hp"] = maxi(1, view.duel.sides[0].hp) if view != null else int(run["hp"])
+			run["hp"] = Gauntlet.rest(view.duel.sides[0].hp, ladder.player_hp) if view != null else int(run["hp"])
 			run["boon_pending"] = true
 			Save.set_gauntlet(run)
-			box.add_child(Ui.label(Strings.GAUNTLET_STEP % [step + 1, Gauntlet.LENGTH, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
+			box.add_child(Ui.label(Strings.GAUNTLET_STEP % [step + 1, count, int(run["hp"])], Ui.FONT_SMALL, Ui.TEXT))
 			box.add_child(_boon_picker(run))
 		else:
 			var wins: int = step + (1 if won else 0)
-			var n: int = Save.end_gauntlet(wins)
-			box.add_child(Ui.label(Strings.GAUNTLET_CLEARED if won else Strings.GAUNTLET_OVER % [wins, Gauntlet.LENGTH], Ui.FONT, Ui.GOLD if won else Ui.TEXT))
+			var longer: bool = Gauntlet.length(Save.gauntlet_best()) < Gauntlet.LENGTH
+			var n: int = Save.end_gauntlet(wins, count)
+			box.add_child(Ui.label(Strings.GAUNTLET_CLEARED if won else Strings.GAUNTLET_OVER % [wins, count], Ui.FONT, Ui.GOLD if won else Ui.TEXT))
+			if longer and Gauntlet.length(Save.gauntlet_best()) == Gauntlet.LENGTH:
+				box.add_child(Ui.label(Strings.GAUNTLET_LONGER % Gauntlet.LENGTH, Ui.FONT_SMALL, Ui.TEXT))
 			box.add_child(Ui.label(Strings.SHARDS_EARNED % [n, Save.shards()], Ui.FONT_SMALL, Ui.ECHO))
 			focus = Ui.button(Strings.CHALLENGES, func() -> void:
 				_close_overlay()
