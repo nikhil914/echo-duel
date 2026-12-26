@@ -30,7 +30,7 @@ WHAT'S INSIDE
 - 30 cards, some with their own rules. Win new ones and build a deck of 10 to 12.
 - Level your cards up with Shards earned from duels.
 - Three Echo Powers to unlock: Amplify, Freeze and Rewind. Take one into each duel.
-- A daily duel, and the Gauntlet: five rivals in a row with your health carried over.
+- A daily duel, and the Gauntlet: three rivals in a row, then five after your first clear, with your health carried over.
 - Six duelists to play as, in eight colours.
 
 PLAY YOUR WAY
