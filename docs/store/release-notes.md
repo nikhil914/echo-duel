@@ -9,7 +9,7 @@ Welcome to Echo Duel, a card battler where every card you play fires again for t
 - 100 levels in 10 chapters
 - 30 cards to win, level up and build into your own deck
 - Three Echo Powers: Amplify, Freeze and Rewind
-- A daily duel and the five-rival Gauntlet
+- A daily duel and the Gauntlet, a run of rivals in a row
 - Plays fully offline, with no ads and no in-app purchases
 </en-US>
 ```
