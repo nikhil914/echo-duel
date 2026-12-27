@@ -1,0 +1,52 @@
+class_name GameArt
+extends RefCounted
+## The painted images in art/, looked up by what they show.
+
+const CARDS: Dictionary = {
+	CardDef.Kind.STRIKE: preload("res://art/card_strike.png"),
+	CardDef.Kind.PIERCE: preload("res://art/card_pierce.png"),
+	CardDef.Kind.DRAIN: preload("res://art/card_drain.png"),
+	CardDef.Kind.GUARD: preload("res://art/card_guard.png"),
+	CardDef.Kind.BREAK: preload("res://art/card_break.png"),
+	CardDef.Kind.CHARGE: preload("res://art/card_charge.png"),
+	CardDef.Kind.MEND: preload("res://art/card_mend.png"),
+	CardDef.Kind.HUSH: preload("res://art/card_hush.png"),
+}
+## By EchoPower id.
+const POWERS: Array[Texture2D] = [
+	preload("res://art/power_amplify.png"),
+	preload("res://art/power_freeze.png"),
+	preload("res://art/power_rewind.png"),
+]
+const SHARD: Texture2D = preload("res://art/shard.png")
+const TITLE: Texture2D = preload("res://art/title_backdrop.png")
+## By chapter. A chapter past the end keeps the plain header.
+const CHAPTERS: Array[Texture2D] = [
+	preload("res://art/chapter_01_apprentice_hall.png"),
+	preload("res://art/chapter_02_lantern_docks.png"),
+	preload("res://art/chapter_03_glass_orchard.png"),
+	preload("res://art/chapter_04_salt_marsh.png"),
+	preload("res://art/chapter_05_clocktower.png"),
+	preload("res://art/chapter_06_ember_wastes.png"),
+	preload("res://art/chapter_07_mirror_lake.png"),
+	preload("res://art/chapter_08_storm_spire.png"),
+	preload("res://art/chapter_09_hushed_vault.png"),
+	preload("res://art/chapter_10_the_last_hall.png"),
+]
+
+
+static func chapter(index: int) -> Texture2D:
+	return CHAPTERS[index] if index >= 0 and index < CHAPTERS.size() else null
+
+
+## A square image that keeps its shape and stays sharp when drawn small.
+static func icon(texture: Texture2D, side: float) -> TextureRect:
+	var r: TextureRect = TextureRect.new()
+	r.texture = texture
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.custom_minimum_size = Vector2(side, side)
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
