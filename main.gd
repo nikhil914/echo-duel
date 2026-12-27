@@ -6,9 +6,13 @@ const KIND_ICON: float = 64.0
 const AVATAR_PREVIEW: float = 360.0
 const AVATAR_TILE: float = 170.0
 const SWATCH: float = 96.0
+const POWER_ART: float = 104.0
+## The title scene is dimmed so the words and buttons over it stay readable.
+const TITLE_ART: float = 0.8
 
 var ladder: LadderDef = load("res://data/ladder.tres")
 var _rings: RingLayer
+var _title_art: TextureRect
 var _pulse_tween: Tween
 ## Chapter shown on the rival map; -1 opens the chapter of the next unbeaten level.
 var _chapter: int = -1
@@ -64,7 +68,23 @@ func make_backdrop() -> Control:
 	_rings = RingLayer.new()
 	_rings.tint = Ui.ACCENT
 	_rings.ambient = true
-	return _rings
+	_rings.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title_art = TextureRect.new()
+	_title_art.texture = GameArt.TITLE
+	_title_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_title_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_title_art.modulate.a = TITLE_ART
+	_title_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var back: Control = Control.new()
+	back.add_child(_title_art)
+	back.add_child(_rings)
+	return back
+
+
+func _set_screen(name: String) -> void:
+	super(name)
+	_title_art.visible = name == "title"
 
 
 func _on_motion_changed() -> void:
@@ -141,12 +161,8 @@ func show_levels() -> void:
 func _chapter_header(chapter: int) -> PanelContainer:
 	var r: Vector2i = ladder.chapter_range(chapter)
 	var tint: Color = ladder.levels[r.y - 1].rival.color
-	var panel: PanelContainer = Ui.panel(Ui.PANEL, Ui.RADIUS)
-	var sb: StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
-	sb.border_color = Color(tint, 0.6)
-	sb.set_border_width_all(3)
-	sb.content_margin_top = Ui.SPACE_XS
-	sb.content_margin_bottom = Ui.SPACE_XS
+	var panel: ChapterBanner = ChapterBanner.new()
+	panel.setup(GameArt.chapter(chapter), tint)
 	var row: HBoxContainer = Ui.hbox(Ui.SPACE_XS)
 	var prev: Button = Ui.icon_button(Icon.Glyph.BACK, Strings.PREV_CHAPTER, _turn_chapter.bind(-1))
 	prev.disabled = chapter == 0
@@ -171,6 +187,9 @@ func _chapter_header(chapter: int) -> PanelContainer:
 	row.add_child(mid)
 	var next: Button = Ui.icon_button(Icon.Glyph.NEXT, Strings.NEXT_CHAPTER, _turn_chapter.bind(1))
 	next.disabled = chapter >= ladder.chapter_count() - 1
+	for arrow: Button in [prev, next]:
+		arrow.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+		arrow.modulate.a = 0.35 if arrow.disabled else 1.0
 	row.add_child(next)
 	panel.add_child(row)
 	panel.accessibility_name = "%s. %s. %s" % [Strings.CHAPTER % [chapter + 1, ladder.chapter_count()], name, Strings.STARS_TOTAL % [got, (r.y - r.x) * 3]]
@@ -864,7 +883,7 @@ func show_deck(back: Callable) -> void:
 	var counts: HBoxContainer = Ui.hbox(Ui.SPACE_M)
 	counts.alignment = BoxContainer.ALIGNMENT_CENTER
 	counts.add_child(Ui.tag(Strings.DECK_COUNT % [cards.size(), DeckRules.MIN_DECK, DeckRules.MAX_DECK], Ui.FONT, Ui.GOLD, 650))
-	counts.add_child(Ui.tag(Strings.SHARDS % Save.shards(), Ui.FONT, Ui.ECHO, 650))
+	counts.add_child(_shard_total())
 	box.add_child(counts)
 	var note: Label = Ui.label(Strings.DECK_NOTE % DeckRules.MAX_COPIES, Ui.FONT_CAPTION, Ui.MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -965,6 +984,15 @@ func _deck_row(id: String, cards: PackedStringArray, have: PackedStringArray) ->
 	return panel
 
 
+## Shards in hand, with their icon.
+func _shard_total() -> HBoxContainer:
+	var row: HBoxContainer = Ui.hbox(8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(GameArt.icon(GameArt.SHARD, 60.0))
+	row.add_child(Ui.tag(Strings.SHARDS % Save.shards(), Ui.FONT, Ui.ECHO, 650))
+	return row
+
+
 ## Pick and level the Echo Power you bring into duels.
 func _powers_panel() -> PanelContainer:
 	var panel: PanelContainer = Ui.panel(Ui.PANEL, Ui.RADIUS_S)
@@ -979,6 +1007,9 @@ func _powers_panel() -> PanelContainer:
 		var open: bool = EchoPower.is_open(k, beaten)
 		var lvl: int = Save.power_level(k)
 		var row: HBoxContainer = Ui.hbox(Ui.SPACE_S)
+		var art: TextureRect = GameArt.icon(GameArt.POWERS[k], POWER_ART)
+		art.modulate.a = 1.0 if open else 0.4
+		row.add_child(art)
 		var words: VBoxContainer = Ui.vbox(2)
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var head: HBoxContainer = Ui.hbox(Ui.SPACE_XS)
@@ -1029,7 +1060,7 @@ func show_challenges() -> void:
 	_set_screen("challenges")
 	var box: VBoxContainer = Ui.vbox(Ui.SPACE_S)
 	box.add_child(_top_bar(Strings.CHALLENGES, show_title))
-	box.add_child(Ui.tag(Strings.SHARDS % Save.shards(), Ui.FONT, Ui.ECHO, 650))
+	box.add_child(_shard_total())
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

@@ -323,6 +323,9 @@ func _build_player_row() -> HBoxContainer:
 		_power_btn = Ui.button("", use_power, 0.0, Ui.Style.SECONDARY)
 		_power_btn.custom_minimum_size = Vector2(0, 96)
 		_power_btn.add_theme_font_size_override("font_size", Ui.FONT_CAPTION)
+		_power_btn.icon = GameArt.POWERS[duel.power[0]]
+		_power_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_power_btn.add_theme_constant_override("icon_max_width", 60)
 		name_row.add_child(_power_btn)
 	info.add_child(name_row)
 	_bars[0] = HpBar.new()

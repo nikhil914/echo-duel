@@ -1,7 +1,11 @@
 class_name CardArt
 extends Control
-## Vector icon for a card kind. Shapes are written in a unit square (-1..1, y down)
-## and mapped to pixels by hand so antialiased edges stay crisp at any size.
+## Icon for a card kind: the painted image, or a drawn one where the image is too busy to
+## read. Drawn shapes are written in a unit square (-1..1, y down) and mapped to pixels by
+## hand so antialiased edges stay crisp at any size.
+
+## Below this size the painted Hush blurs into a smudge, so it is drawn instead.
+const HUSH_MIN: float = 70.0
 
 var kind: int = CardDef.Kind.STRIKE:
 	set(v):
@@ -19,9 +23,19 @@ var _rot: float
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+## True when a kind uses its painted image at this size.
+static func is_painted(card_kind: int, side: float) -> bool:
+	return GameArt.CARDS.has(card_kind) and (card_kind != CardDef.Kind.HUSH or side >= HUSH_MIN)
 
 
 func _draw() -> void:
+	var side: float = minf(size.x, size.y)
+	if is_painted(kind, side):
+		draw_texture_rect(GameArt.CARDS[kind], Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
+		return
 	var col: Color = KindStyle.color(kind)
 	var half: float = minf(size.x, size.y) * 0.5
 	_c = size * 0.5
