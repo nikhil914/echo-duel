@@ -24,6 +24,8 @@ var prop: Prop = Prop.NONE
 var eyes: Eyes = Eyes.ROUND
 var body: Body = Body.ROBE
 var color: Color = Color.WHITE
+## Painted portrait; without one the bust is drawn from the parts above.
+var portrait: Texture2D
 ## Glow used by poses that cast, and by eyes that shine.
 var accent: Color = Ui.ECHO
 
@@ -40,11 +42,18 @@ func _init(g: Gear = Gear.NONE, p: Prop = Prop.NONE, e: Eyes = Eyes.ROUND, b: Bo
 func copy() -> CharacterLook:
 	var c: CharacterLook = CharacterLook.new(gear, prop, eyes, body, color)
 	c.accent = accent
+	c.portrait = portrait
 	return c
 
 
 ## One of the eight original rival looks, tinted with the rival's colour.
 static func rival(index: int, tint: Color) -> CharacterLook:
+	var l: CharacterLook = _rival_parts(index, tint)
+	l.portrait = GameArt.RIVALS[posmod(index, RIVAL_LOOKS)]
+	return l
+
+
+static func _rival_parts(index: int, tint: Color) -> CharacterLook:
 	match posmod(index, RIVAL_LOOKS):
 		0: return CharacterLook.new(Gear.POINTED_CAP, Prop.WOODEN_SWORD, Eyes.ROUND, Body.ROBE, tint)
 		1: return CharacterLook.new(Gear.PLUMED_VISOR, Prop.LEAF_SHIELD, Eyes.VISOR, Body.ARMOUR, tint)
@@ -58,6 +67,12 @@ static func rival(index: int, tint: Color) -> CharacterLook:
 
 ## One of the player's avatar looks in one of AVATAR_COLORS.
 static func avatar(index: int, color_index: int) -> CharacterLook:
+	var l: CharacterLook = _avatar_parts(index, color_index)
+	l.portrait = GameArt.AVATARS[posmod(index, AVATAR_COUNT)]
+	return l
+
+
+static func _avatar_parts(index: int, color_index: int) -> CharacterLook:
 	var tint: Color = AVATAR_COLORS[posmod(color_index, AVATAR_COLORS.size())]
 	match posmod(index, AVATAR_COUNT):
 		Avatar.WANDERER: return CharacterLook.new(Gear.DEEP_HOOD, Prop.RING_STAFF, Eyes.GLOW, Body.CLOAK, tint)

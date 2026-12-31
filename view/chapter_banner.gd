@@ -38,7 +38,7 @@ static func cover(texture_size: Vector2, box: Vector2) -> Rect2:
 func _draw() -> void:
 	if scene == null or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var outline: PackedVector2Array = _rounded(size, Ui.RADIUS)
+	var outline: PackedVector2Array = rounded(size, Ui.RADIUS)
 	var part: Rect2 = cover(scene.get_size(), size)
 	var uvs: PackedVector2Array = PackedVector2Array()
 	for p: Vector2 in outline:
@@ -55,7 +55,7 @@ func _draw() -> void:
 	draw_style_box(border, Rect2(Vector2.ZERO, size))
 
 
-static func _rounded(box: Vector2, radius: float) -> PackedVector2Array:
+static func rounded(box: Vector2, radius: float) -> PackedVector2Array:
 	var pts: PackedVector2Array = PackedVector2Array()
 	var corners: Array[Vector2] = [
 		Vector2(radius, radius), Vector2(box.x - radius, radius),

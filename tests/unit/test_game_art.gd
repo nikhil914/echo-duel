@@ -6,6 +6,7 @@ var _ladder: LadderDef = load("res://data/ladder.tres")
 func test_every_card_kind_has_an_image() -> void:
 	for card: CardDef in _ladder.book.cards:
 		assert_true(GameArt.CARDS.has(card.kind), card.id)
+		assert_true(GameArt.HEROES.has(card.kind), card.id)
 
 
 func test_every_power_has_an_image() -> void:
@@ -40,3 +41,25 @@ func test_cover_fills_the_box_without_stretching() -> void:
 		assert_true(Rect2(0, 0, 1, 1).grow(0.001).encloses(part), str(box))
 		var pixels: Vector2 = part.size * Vector2(1024, 256)
 		assert_almost_eq(pixels.x / pixels.y, box.x / box.y, 0.01, str(box))
+
+
+func test_every_look_has_its_own_portrait() -> void:
+	assert_eq(GameArt.RIVALS.size(), CharacterLook.RIVAL_LOOKS)
+	assert_eq(GameArt.AVATARS.size(), CharacterLook.AVATAR_COUNT)
+	var seen: Dictionary = {}
+	for t: Texture2D in GameArt.RIVALS + GameArt.AVATARS:
+		assert_eq(t.get_size(), Vector2(512, 512), t.resource_path)
+		seen[t.resource_path] = true
+	assert_eq(seen.size(), GameArt.RIVALS.size() + GameArt.AVATARS.size())
+
+
+func test_looks_carry_their_portrait_and_copies_keep_it() -> void:
+	assert_eq(CharacterLook.rival(2, Color.RED).portrait, GameArt.RIVALS[2])
+	assert_eq(CharacterLook.avatar(4, 1).copy().portrait, GameArt.AVATARS[4])
+
+
+func test_a_portrait_at_rest_stays_inside_its_picture() -> void:
+	for p: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var uv: Vector2 = PaintedFace.picture_point(p, Vector2.ZERO, 1.0, 0.0)
+		assert_true(Rect2(0, 0, 1, 1).has_point(uv), str(uv))
+	assert_eq(PaintedFace.picture_point(Vector2.ZERO, Vector2.ZERO, 1.0, 0.3), Vector2(0.5, 0.5))
