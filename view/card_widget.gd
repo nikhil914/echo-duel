@@ -9,6 +9,11 @@ enum Mode { EMPTY, BACK, FACE }
 
 const LIFT: float = 44.0
 const ECHO_TINT: Color = Ui.ECHO
+const RADIUS: int = 26
+const ART: float = 112.0
+const ART_COMPACT: float = 88.0
+## Where the eyes are in a hero image, as a share of its height.
+const HERO_EYES: float = 0.4
 
 var card: CardDef
 var mode: Mode = Mode.EMPTY
@@ -37,6 +42,8 @@ var glow: float = 0.0:
 var _face: PanelContainer
 var _style: StyleBoxFlat
 var _overlay: Control
+## The gap between the title and the kind, where the hero's face shows.
+var _window: Control
 var _down: bool = false
 
 
@@ -51,6 +58,8 @@ func _init() -> void:
 	_face.add_theme_stylebox_override("panel", _style)
 	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_face.visible = false
+	_face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_face.draw.connect(_draw_hero)
 	add_child(_face)
 	_overlay = Control.new()
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -120,11 +129,16 @@ func _build_face() -> void:
 	if not compact:
 		title.custom_minimum_size = Vector2(0, 86)
 	box.add_child(title)
-	var art: CardArt = CardArt.new()
-	art.kind = card.kind
-	art.custom_minimum_size = Vector2(88, 88) if compact else Vector2(112, 112)
-	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(art)
+	var side: float = ART_COMPACT if compact else ART
+	if GameArt.HEROES.has(card.kind):
+		_window = Ui.gap(side)
+		box.add_child(_window)
+	else:
+		var art: CardArt = CardArt.new()
+		art.kind = card.kind
+		art.custom_minimum_size = Vector2(side, side)
+		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(art)
 	box.add_child(Ui.gap(6))
 	var kind_text: String = CardDef.kind_name(card.kind)
 	if card.level > 1:
@@ -175,6 +189,7 @@ func _restyle() -> void:
 	_style.set_border_width_all(7 if selected else 4)
 	_style.shadow_color = Color(col, 0.45) if selected else Color(0, 0, 0, 0)
 	_style.shadow_size = 18 if selected else 0
+	_face.queue_redraw()
 
 
 func _face_rect() -> Rect2:
@@ -214,6 +229,47 @@ func _gui_input(event: InputEvent) -> void:
 		if Rect2(Vector2.ZERO, size).has_point(mb.position):
 			tapped.emit()
 	accept_event()
+
+
+## The hero fills the card, dark at the top and bottom where the words go.
+func _draw_hero() -> void:
+	if card == null or not GameArt.HEROES.has(card.kind):
+		return
+	var area: Vector2 = _face.size
+	var hero: Texture2D = GameArt.HEROES[card.kind]
+	var part: Rect2 = ChapterBanner.cover(hero.get_size(), area)
+	var eyes: float = (_window.global_position.y - _face.global_position.y) / _face.get_global_transform().get_scale().y + _window.size.y * 0.42
+	part.position.y = HERO_EYES - eyes / area.y * part.size.y
+	var outline: PackedVector2Array = ChapterBanner.rounded(area, RADIUS)
+	var uvs: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in outline:
+		uvs.append(part.position + p / area * part.size)
+	_face.draw_colored_polygon(outline, Color.WHITE.darkened(0.0 if selected else 0.08), uvs, hero)
+	_shade(area, 0.0, 0.34, 0.8, 0.0)
+	_shade(area, 0.48, 0.68, 0.0, 0.86)
+	_shade(area, 0.68, 1.0, 0.86, 0.94)
+	var border: StyleBoxFlat = _style.duplicate()
+	border.draw_center = false
+	border.shadow_size = 0
+	_face.draw_style_box(border, Rect2(Vector2.ZERO, area))
+
+
+## Darkens a band of the card, from one strength at its top to another at its bottom.
+func _shade(area: Vector2, top: float, bottom: float, from: float, to: float) -> void:
+	var left: PackedVector2Array = PackedVector2Array()
+	var right: PackedVector2Array = PackedVector2Array()
+	var tones: PackedColorArray = PackedColorArray()
+	for i: int in 17:
+		var k: float = i / 16.0
+		var y: float = lerpf(top, bottom, k) * area.y
+		var over: float = maxf(0.0, RADIUS - minf(y, area.y - y))
+		var inset: float = RADIUS - sqrt(maxf(0.0, RADIUS * RADIUS - over * over))
+		left.append(Vector2(inset, y))
+		right.append(Vector2(area.x - inset, y))
+		tones.append(Color(Ui.BG, lerpf(from, to, k)))
+	for i: int in 16:
+		_face.draw_primitive(PackedVector2Array([left[i], right[i], right[i + 1], left[i + 1]]),
+			PackedColorArray([tones[i], tones[i], tones[i + 1], tones[i + 1]]), PackedVector2Array())
 
 
 func _draw_overlay() -> void:

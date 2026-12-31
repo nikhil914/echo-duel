@@ -12,6 +12,13 @@ const CARDS: Dictionary = {
 	CardDef.Kind.MEND: preload("res://art/card_mend.png"),
 	CardDef.Kind.HUSH: preload("res://art/card_hush.png"),
 }
+## The hero on a card's face, by kind.
+const HEROES: Dictionary = {
+	CardDef.Kind.STRIKE: preload("res://art/hero_strike.png"),
+	CardDef.Kind.PIERCE: preload("res://art/hero_pierce.png"),
+	CardDef.Kind.DRAIN: preload("res://art/hero_drain.png"),
+	CardDef.Kind.GUARD: preload("res://art/hero_guard.png"),
+}
 ## By EchoPower id.
 const POWERS: Array[Texture2D] = [
 	preload("res://art/power_amplify.png"),
