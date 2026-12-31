@@ -18,7 +18,31 @@ const HEROES: Dictionary = {
 	CardDef.Kind.PIERCE: preload("res://art/hero_pierce.png"),
 	CardDef.Kind.DRAIN: preload("res://art/hero_drain.png"),
 	CardDef.Kind.GUARD: preload("res://art/hero_guard.png"),
+	CardDef.Kind.BREAK: preload("res://art/hero_break.png"),
+	CardDef.Kind.CHARGE: preload("res://art/hero_charge.png"),
+	CardDef.Kind.MEND: preload("res://art/hero_mend.png"),
+	CardDef.Kind.HUSH: preload("res://art/hero_hush.png"),
 }
+## By CharacterLook rival index and avatar index. Clothes are grey so the look's colour can
+## be laid over them.
+const RIVALS: Array[Texture2D] = [
+	preload("res://art/rival_1.png"),
+	preload("res://art/rival_2.png"),
+	preload("res://art/rival_3.png"),
+	preload("res://art/rival_4.png"),
+	preload("res://art/rival_5.png"),
+	preload("res://art/rival_6.png"),
+	preload("res://art/rival_7.png"),
+	preload("res://art/rival_8.png"),
+]
+const AVATARS: Array[Texture2D] = [
+	preload("res://art/avatar_1.png"),
+	preload("res://art/avatar_2.png"),
+	preload("res://art/avatar_3.png"),
+	preload("res://art/avatar_4.png"),
+	preload("res://art/avatar_5.png"),
+	preload("res://art/avatar_6.png"),
+]
 ## By EchoPower id.
 const POWERS: Array[Texture2D] = [
 	preload("res://art/power_amplify.png"),

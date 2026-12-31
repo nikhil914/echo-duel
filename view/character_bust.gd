@@ -1,6 +1,6 @@
 class_name CharacterBust
 extends Control
-## A duelist drawn from simple shapes: shoulders, head, face, headgear, two floating
+## A duelist: a painted portrait when the look has one, otherwise drawn from simple shapes: shoulders, head, face, headgear, two floating
 ## hands and a prop. Shapes are written in a unit square (-1..1, y down) and mapped to
 ## pixels by hand, like CardArt. Poses are short tweens on a few numbers (body shift,
 ## zoom, tilt, hands, prop angle), so any look can do any pose.
@@ -82,6 +82,7 @@ var glow: float = 0.0:
 		glow = v
 		queue_redraw()
 
+var _face_art: PaintedFace
 var _c: Vector2
 var _k: float
 var _xf: Transform2D = Transform2D.IDENTITY
@@ -106,6 +107,12 @@ func _init() -> void:
 
 func set_look(l: CharacterLook) -> void:
 	look = l
+	if look.portrait != null and _face_art == null:
+		_face_art = PaintedFace.new()
+		_face_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(_face_art)
+	if _face_art != null:
+		_face_art.visible = look.portrait != null
 	queue_redraw()
 
 
@@ -390,6 +397,9 @@ func _draw() -> void:
 	var jolt: Vector2 = Vector2(sin(hurt * 40.0), cos(hurt * 31.0)) * hurt * 0.05
 	var breath: float = sin(_time * TAU * BREATH_HZ) * 0.018
 	var slump: float = 0.1 if defeated and shift == Vector2.ZERO else 0.0
+	if look.portrait != null:
+		_face_art.show_pose(self, shift + jolt + Vector2(0, breath * 0.5 + slump * 0.5), base)
+		return
 	var fit: float = zoom * FIT
 	var root: Transform2D = Transform2D(0.0, Vector2(fit, fit), 0.0, shift + jolt + Vector2(0, breath + slump - 0.02))
 	if glow > 0.0:
